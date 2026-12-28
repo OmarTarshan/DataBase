@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مراجعة قواعد البيانات | Database Systems (IT205)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="container header-bar">
+      <div class="brand-group">
+        <span class="brand-pill">IT205</span>
+        <span class="brand-title">DB Systems Review</span>
+      </div>
+
+      <nav class="desktop-nav" role="tablist" aria-label="أقسام الموقع">
+        <button class="nav-tab active" data-tab="theory" role="tab">النظري والـ ERD</button>
+        <button class="nav-tab" data-tab="mapping" role="tab">الـ Mapping</button>
+        <button class="nav-tab" data-tab="sql" role="tab">الـ SQL</button>
+        <button class="nav-tab" data-tab="select" role="tab">SELECT</button>
+        <button class="nav-tab" data-tab="glossary" role="tab">المصطلحات</button>
+        <button class="nav-tab" data-tab="exams" role="tab">الامتحانات</button>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" id="searchToggleBtn" class="icon-action-btn" aria-label="بحث" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+        </button>
+        <button type="button" id="menuToggleBtn" class="menu-toggle-btn" aria-expanded="false" aria-controls="mobileDrawer">
+          <span class="active-dot" id="activeSectionDot"></span>
+          <span id="menuToggleLabel">الأقسام</span>
+          <svg class="menu-icon-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+          <svg class="menu-icon-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="searchPanel" class="search-panel">
+      <div class="container search-panel-inner">
+        <div class="search-box">
+          <input type="text" id="globalSearch" placeholder="ابحث عن مفهوم، مصطلح إنجليزي، أو أمر SQL..." autocomplete="off">
+          <button type="button" id="clearSearch" class="icon-btn hidden" aria-label="مسح البحث">&times;</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+      <div class="container drawer-inner">
+        <div class="drawer-title">اختر القسم</div>
+        <div class="drawer-grid">
+          <button type="button" class="drawer-item d-blue active" data-tab="theory">
+            <span class="drawer-num">01</span>
+            <span class="drawer-text">النظري والـ ERD</span>
+          </button>
+          <button type="button" class="drawer-item d-green" data-tab="mapping">
+            <span class="drawer-num">02</span>
+            <span class="drawer-text">الـ Mapping</span>
+          </button>
+          <button type="button" class="drawer-item d-amber" data-tab="sql">
+            <span class="drawer-num">03</span>
+            <span class="drawer-text">SQL (DDL &amp; DML)</span>
+          </button>
+          <button type="button" class="drawer-item d-purple" data-tab="select">
+            <span class="drawer-num">04</span>
+            <span class="drawer-text">استعلامات SELECT</span>
+          </button>
+          <button type="button" class="drawer-item d-rose" data-tab="glossary">
+            <span class="drawer-num">05</span>
+            <span class="drawer-text">المصطلحات والتريكات</span>
+          </button>
+          <button type="button" class="drawer-item d-indigo" data-tab="exams">
+            <span class="drawer-num">06</span>
+            <span class="drawer-text">التدريبات والامتحانات</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+  <main class="container main-content">
+    <section id="heroCard" class="hero-card">
+      <div class="hero-rainbow-bar">
+        <span class="rb-blue"></span>
+        <span class="rb-green"></span>
+        <span class="rb-amber"></span>
+        <span class="rb-purple"></span>
+      </div>
+      <div class="hero-body">
+        <div class="hero-tag">IT205 &bull; SQL SERVER (T-SQL)</div>
+        <h2>شرح ومراجعة قواعد البيانات مع أمثلة SQL وتدريبات تفاعلية</h2>
+        <p>دليل مراجعة متكامل يغطي النظري والـ ERD برسومات SVG، قواعد الـ Mapping السبع، أوامر SQL Server مع جداول Before &amp; After، استعلامات SELECT، قاموس المصطلحات الصعبة، وتدريبات وامتحانات بتصحيح تلقائي.</p>
+        <div class="stats-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-num" id="statTopics">21</div>
+            <div class="stat-label">موضوع وشرح تفصيلي</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-num" id="statTerms">20</div>
+            <div class="stat-label">مصطلح إنجليزي مهم</div>
+          </div>
+          <div class="stat-card stat-purple">
+            <div class="stat-num" id="statTraps">9</div>
+            <div class="stat-label">تريكة وفخ امتحان</div>
+          </div>
+          <div class="stat-card stat-amber">
+            <div class="stat-num" id="statExams">6</div>
+            <div class="stat-label">امتحانات وتدريبات عملية</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="searchResultsSection" class="hidden">
+      <div class="section-banner banner-ink">
+        <div>
+          <h2>نتائج البحث (<span id="searchCount">0</span>)</h2>
+          <p>النتائج مرتبة حسب الأقرب لاسم المفهوم أو المصطلح</p>
+        </div>
+        <button type="button" id="closeSearchBtn" class="btn-light">الرجوع للتبويب</button>
+      </div>
+      <div id="searchResultsGrid" class="cards-stack"></div>
+    </section>
+
+    <section id="tab-theory" class="tab-panel active theme-blue">
+      <div class="section-banner banner-blue">
+        <div>
+          <h2>القسم الأول — الأساسيات النظرية ومخطط الـ ERD</h2>
+          <p>مفاهيم قواعد البيانات، معمارية الـ DBMS، تحليل المتطلبات، وعناصر الـ Entity Relationship Diagram.</p>
+        </div>
+        <span class="banner-pill">SECTION 01</span>
+      </div>
+      <div id="theoryContainer" class="cards-stack"></div>
+    </section>
+
+    <section id="tab-mapping" class="tab-panel theme-green">
+      <div class="section-banner banner-green">
+        <div>
+          <h2>القسم الثاني — تحويل الـ ERD إلى جداول (Mapping)</h2>
+          <p>القواعد السبع لتحويل الكيانات والصفات والعلاقات إلى Database Schema جاهز للتنفيذ.</p>
+        </div>
+        <span class="banner-pill">SECTION 02</span>
+      </div>
+      <div id="mappingContainer" class="cards-stack"></div>
+    </section>
+
+    <section id="tab-sql" class="tab-panel theme-amber">
+      <div class="section-banner banner-amber">
+        <div>
+          <h2>القسم الثالث — أوامر الـ DDL والـ DML في SQL Server</h2>
+          <p>إنشاء وتعديل الجداول، القيود الستة، وتعديل البيانات مع جداول Before &amp; After الملونة.</p>
+        </div>
+        <span class="banner-pill">SECTION 03</span>
+      </div>
+      <div id="sqlContainer" class="cards-stack"></div>
+    </section>
+
+    <section id="tab-select" class="tab-panel theme-purple">
+      <div class="section-banner banner-purple">
+        <div>
+          <h2>القسم الرابع — استعلامات SELECT وتحليل البيانات</h2>
+          <p>ترتيب التنفيذ المنطقي، الفلترة، الترتيب، دوال التجميع، الـ GROUP BY والـ HAVING مع ناتج كل استعلام.</p>
+        </div>
+        <span class="banner-pill">SECTION 04</span>
+      </div>
+      <div id="selectContainer" class="cards-stack"></div>
+    </section>
+
+    <section id="tab-glossary" class="tab-panel theme-rose">
+      <div class="section-banner banner-rose">
+        <div>
+          <h2>القسم الخامس — المصطلحات الصعبة وتوقعات الأسئلة</h2>
+          <p>أهم الكلمات الإنجليزية في السلايدات، وكيف تأتي الأفكار والتريكات المشهورة في الامتحان.</p>
+        </div>
+        <span class="banner-pill">SECTION 05</span>
+      </div>
+
+      <div class="sub-tabs" data-group="glossary">
+        <button type="button" class="sub-tab active" data-subtab="terms">قاموس المصطلحات الصعبة</button>
+        <button type="button" class="sub-tab" data-subtab="traps">توقعات وتريكات الأسئلة</button>
+      </div>
+
+      <div id="subtab-terms" class="sub-panel active" data-group="glossary">
+        <div id="glossaryFilters" class="pill-group"></div>
+        <div id="glossaryContainer" class="glossary-grid"></div>
+      </div>
+
+      <div id="subtab-traps" class="sub-panel" data-group="glossary">
+        <div id="trapsContainer" class="cards-stack"></div>
+      </div>
+    </section>
+
+    <section id="tab-exams" class="tab-panel theme-indigo">
+      <div class="section-banner banner-indigo">
+        <div>
+          <h2>القسم السادس — التدريبات العملية والامتحانات الشاملة</h2>
+          <p>طبّق على قواعد بيانات كاملة واختبر نفسك في أسئلة متنوعة بتايمر اختياري وتصحيح تلقائي.</p>
+        </div>
+        <span class="banner-pill">SECTION 06</span>
+      </div>
+
+      <div class="sub-tabs" data-group="exams">
+        <button type="button" class="sub-tab active" data-subtab="labs">التدريبات العملية</button>
+        <button type="button" class="sub-tab" data-subtab="quizzes">الامتحانات الشاملة</button>
+      </div>
+
+      <div id="subtab-labs" class="sub-panel active" data-group="exams">
+        <div id="labsSelector" class="pill-group"></div>
+        <div id="labsContainer" class="cards-stack"></div>
+      </div>
+
+      <div id="subtab-quizzes" class="sub-panel" data-group="exams">
+        <div id="examSetupView" class="exam-setup-card">
+          <h3>اختر الامتحان وإعدادات الوقت</h3>
+          <div id="examListGrid" class="exam-list-grid"></div>
+          <div class="timer-config">
+            <label class="toggle-label">
+              <input type="checkbox" id="enableTimerCheckbox">
+              <span>تفعيل التايمر أثناء الامتحان</span>
+            </label>
+            <select id="timerDurationSelect" disabled>
+              <option value="10">10 دقائق</option>
+              <option value="15" selected>15 دقيقة</option>
+              <option value="20">20 دقيقة</option>
+              <option value="30">30 دقيقة</option>
+            </select>
+          </div>
+          <button type="button" id="startExamBtn" class="btn-primary">ابدأ الامتحان</button>
+        </div>
+
+        <div id="examActiveView" class="hidden">
+          <div class="exam-topbar">
+            <div class="exam-meta">
+              <span id="examTitleDisplay" class="exam-badge"></span>
+              <span id="examProgressText" class="progress-label">سؤال 1 من 10</span>
+            </div>
+            <div class="exam-controls">
+              <span id="examTimerDisplay" class="timer-badge hidden">15:00</span>
+              <button type="button" id="quitExamBtn" class="btn-secondary">إنهاء الامتحان</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="examProgressBar" class="progress-fill"></div>
+          </div>
+          <div id="questionCard" class="neo-card question-card"></div>
+          <div class="exam-nav-buttons">
+            <button type="button" id="prevQuestionBtn" class="btn-secondary">السابق</button>
+            <button type="button" id="nextQuestionBtn" class="btn-primary">التالي</button>
+            <button type="button" id="submitExamBtn" class="btn-success hidden">تسليم الامتحان</button>
+          </div>
+        </div>
+
+        <div id="examResultView" class="hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Omar Tarshan — دليل مراجعة قواعد البيانات (Database Systems Review)</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
