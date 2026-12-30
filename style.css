@@ -67,6 +67,7 @@
 
 body {
   font-family: 'Cairo', sans-serif;
+  overflow-x: hidden;
   background-color: var(--bg);
   background-image:
     repeating-linear-gradient(

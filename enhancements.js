@@ -94,12 +94,12 @@
       cta: "فتح المصطلحات ←"
     },
     {
-      tab: "midterm",
-      code: "MIDTERM 2026",
+      tab: "quiz",
+      code: "PRACTICE QUIZ",
       color: "c-teal",
-      title: 'امتحان الميدتيرم (<bdi dir="ltr">Unsolved + Solved PDF</bdi>)',
-      desc: 'نسخة منسّقة من امتحان الميدتيرم (20 سؤالاً) متاحة <bdi dir="ltr">PDF</bdi> بدون حل للتدريب ومحلولة بالشرح العربي + تدريب تفاعلي.',
-      cta: "فتح امتحان الميدتيرم ←"
+      title: 'كويز تدريبي (<bdi dir="ltr">Unsolved + Solved PDF</bdi>)',
+      desc: 'كويز تدريبي منسّق (20 سؤالاً) متاح <bdi dir="ltr">PDF</bdi> بدون حل للتدريب ومحلول بالشرح العربي خطوة بخطوة + تدريب تفاعلي.',
+      cta: "فتح الكويز التدريبي ←"
     },
     {
       tab: "exams",
@@ -1016,8 +1016,8 @@
     });
   }
 
-  /* ---------- 7. MIDTERM EXAM SECTION (PDFs + Interactive Practice) ---------- */
-  const MIDTERM_QS = [
+  /* ---------- 7. PRACTICE QUIZ SECTION (PDFs + Interactive Practice) ---------- */
+  const PRACTICE_QUIZ_QS = [
     { n: 1, q: "Which sequence correctly represents the simplified path for accessing persistent data?", opts: ["a) User -> Server -> Client App -> Database -> DBMS", "b) User -> DBMS -> Client App -> Server -> Database", "c) User -> Client App -> DBMS -> Server -> Database", "d) User -> Client App -> Server -> DBMS -> Database"], ans: 3, ar: "المستخدم يتعامل مع Client App ثم Server ثم DBMS الذي يصل بدوره إلى Database." },
     { n: 2, q: "Which file-based problem occurs when applications are tightly coupled to physical file formats?", opts: ["a) Data isolation", "b) Program dependence", "c) Concurrent access", "d) Data inconsistency"], ans: 1, ar: "الاعتماد على البرامج (Program dependence): أي تغيير في بنية الملف الفيزيائية يتطلب تعديل كل البرامج المرتبطة به." },
     { n: 3, q: "Which item is an example of qualitative data?", opts: ["a) Salary", "b) Age", "c) Temperature", "d) Department"], ans: 3, ar: "اسم القسم (Department) بيانات نوعية/وصفية (Qualitative)، بينما Salary و Age و Temperature بيانات رقمية كمية." },
@@ -1040,20 +1040,21 @@
     { n: 20, q: "A student receives different grades in different courses. Where should the Grade attribute be assigned?", opts: ["a) Student", "b) Course", "c) Enrollment", "d) Department"], ans: 2, ar: "الدرجة Grade تعتمد على الطالب والمقرر معاً، لذا تنتمي إلى العلاقة/الكيان الترابطي Enrollment." }
   ];
 
-  let mtPdfMode = "unsolved";
-  const mtAnswers = {};
+  let quizPdfMode = "unsolved";
+  const quizAnswers = {};
 
-  function renderMidtermSection() {
-    const container = document.getElementById("midtermContainer");
+  function renderPracticeQuizSection() {
+    const container = document.getElementById("quizPracticeContainer");
     if (!container) return;
 
-    const pdfPath = mtPdfMode === "solved"
-      ? "midterm/IT205-Midterm-2026-Solved.pdf"
-      : "midterm/IT205-Midterm-2026-Unsolved.pdf";
+    const pdfBase = quizPdfMode === "solved"
+      ? "quiz/IT205-Practice-Quiz-Solved.pdf"
+      : "quiz/IT205-Practice-Quiz-Unsolved.pdf";
+    const pdfEmbedUrl = `${pdfBase}#navpanes=0&view=FitH`;
 
-    const answeredCount = Object.keys(mtAnswers).length;
-    const correctCount = Object.entries(mtAnswers).filter(([n, idx]) => {
-      const q = MIDTERM_QS.find(x => x.n === Number(n));
+    const answeredCount = Object.keys(quizAnswers).length;
+    const correctCount = Object.entries(quizAnswers).filter(([n, idx]) => {
+      const q = PRACTICE_QUIZ_QS.find(x => x.n === Number(n));
       return q && q.ans === idx;
     }).length;
 
@@ -1062,23 +1063,23 @@
         <div class="neo-card-head">
           <div class="neo-head-right">
             <span class="num-badge">PDF</span>
-            <h3 class="card-title">ملفات امتحان الميدتيرم (منسّقة وجاهزة للطباعة والمذاكرة)</h3>
+            <h3 class="card-title">ملفات الكويز التدريبي (منسّقة وجاهزة للطباعة والمذاكرة)</h3>
           </div>
-          <span class="topic-pill" dir="ltr">2026/2027</span>
+          <span class="topic-pill" dir="ltr">Practice Quiz</span>
         </div>
         <div class="neo-card-body">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="${mtPdfMode === "unsolved" ? "btn-primary" : "btn-secondary"}" id="mtShowUnsolved">📄 عرض نسخة بدون حل (للتدريب)</button>
-              <button type="button" class="${mtPdfMode === "solved" ? "btn-primary" : "btn-secondary"}" id="mtShowSolved">✅ عرض النسخة المحلولة بالشرح</button>
+              <button type="button" class="${quizPdfMode === "unsolved" ? "btn-primary" : "btn-secondary"}" id="quizShowUnsolved">📄 عرض نسخة بدون حل (للتدريب)</button>
+              <button type="button" class="${quizPdfMode === "solved" ? "btn-primary" : "btn-secondary"}" id="quizShowSolved">✅ عرض النسخة المحلولة بالشرح</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a href="midterm/IT205-Midterm-2026-Unsolved.pdf" download class="btn-secondary" style="text-decoration:none;">⬇ تحميل بدون حل</a>
-              <a href="midterm/IT205-Midterm-2026-Solved.pdf" download class="btn-primary" style="text-decoration:none;">⬇ تحميل المحلول</a>
+              <a href="quiz/IT205-Practice-Quiz-Unsolved.pdf" download class="btn-secondary" style="text-decoration:none;">⬇ تحميل بدون حل</a>
+              <a href="quiz/IT205-Practice-Quiz-Solved.pdf" download class="btn-primary" style="text-decoration:none;">⬇ تحميل المحلول</a>
             </div>
           </div>
           <div style="border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--surface-alt);">
-            <iframe src="${pdfPath}" title="IT205 Midterm PDF" style="width:100%;height:520px;border:0;display:block;"></iframe>
+            <iframe src="${pdfEmbedUrl}" title="IT205 Practice Quiz PDF" style="width:100%;height:560px;border:0;display:block;"></iframe>
           </div>
         </div>
       </div>
@@ -1087,13 +1088,13 @@
         <div class="neo-card-head">
           <div class="neo-head-right">
             <span class="num-badge">20</span>
-            <h3 class="card-title">تدريب تفاعلي على أسئلة الميدتيرم</h3>
+            <h3 class="card-title">تدريب تفاعلي على أسئلة الكويز</h3>
           </div>
           <span class="topic-pill" dir="ltr">Score: ${correctCount} / ${answeredCount || 20}</span>
         </div>
         <div class="neo-card-body" style="display:flex;flex-direction:column;gap:14px;">
-          ${MIDTERM_QS.map(q => {
-            const sel = mtAnswers[q.n];
+          ${PRACTICE_QUIZ_QS.map(q => {
+            const sel = quizAnswers[q.n];
             const answered = sel !== undefined;
             return `
               <div style="border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;background:var(--surface-alt);">
@@ -1108,7 +1109,7 @@
                       else if (idx === sel) style += "background:var(--danger-soft);border:2px solid var(--danger);color:var(--text);";
                       else style += "opacity:0.65;";
                     }
-                    return `<button type="button" class="option-btn" style="${style}" data-mt-q="${q.n}" data-mt-opt="${idx}">${escapeHtml(opt)}</button>`;
+                    return `<button type="button" class="option-btn" style="${style}" data-pq-q="${q.n}" data-pq-opt="${idx}">${escapeHtml(opt)}</button>`;
                   }).join("")}
                 </div>
                 ${answered ? `<div class="note-box" style="margin-top:9px;padding:8px 12px;font-size:0.88rem;"><strong>${sel === q.ans ? "✓ إجابة صحيحة — " : "✕ الإجابة الصحيحة موضّحة بالأخضر — "}</strong>${escapeHtml(q.ar)}</div>` : ""}
@@ -1119,12 +1120,12 @@
       </div>
     `;
 
-    document.getElementById("mtShowUnsolved").addEventListener("click", () => { mtPdfMode = "unsolved"; renderMidtermSection(); });
-    document.getElementById("mtShowSolved").addEventListener("click", () => { mtPdfMode = "solved"; renderMidtermSection(); });
-    container.querySelectorAll("[data-mt-q]").forEach(btn => {
+    document.getElementById("quizShowUnsolved").addEventListener("click", () => { quizPdfMode = "unsolved"; renderPracticeQuizSection(); });
+    document.getElementById("quizShowSolved").addEventListener("click", () => { quizPdfMode = "solved"; renderPracticeQuizSection(); });
+    container.querySelectorAll("[data-pq-q]").forEach(btn => {
       btn.addEventListener("click", () => {
-        mtAnswers[Number(btn.dataset.mtQ)] = Number(btn.dataset.mtOpt);
-        renderMidtermSection();
+        quizAnswers[Number(btn.dataset.pqQ)] = Number(btn.dataset.pqOpt);
+        renderPracticeQuizSection();
       });
     });
   }
@@ -1133,6 +1134,6 @@
   renderOverviewCards();
   renderDbFlashcards();
   renderSqlLab();
-  renderMidtermSection();
+  renderPracticeQuizSection();
   syncStars();
 })();

@@ -1875,7 +1875,7 @@ const SECTION_META = {
   flashcards: { label: 'البطاقات', dotColor: '#0f766e' },
   sqllab: { label: 'تطبيق SQL', dotColor: '#4338ca' },
   glossary: { label: 'المصطلحات', dotColor: '#e11d48' },
-  midterm: { label: 'امتحان الميدتيرم', dotColor: '#0f766e' },
+  quiz: { label: 'كويز تدريبي', dotColor: '#0f766e' },
   exams: { label: 'الامتحانات', dotColor: '#4338ca' }
 };
 

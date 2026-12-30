@@ -26,7 +26,7 @@
         <button class="nav-tab" data-tab="flashcards" role="tab">البطاقات</button>
         <button class="nav-tab" data-tab="sqllab" role="tab">تطبيق <bdi dir="ltr">SQL</bdi></button>
         <button class="nav-tab" data-tab="glossary" role="tab">المصطلحات</button>
-        <button class="nav-tab" data-tab="midterm" role="tab">امتحان الميدتيرم</button>
+        <button class="nav-tab" data-tab="quiz" role="tab">كويز تدريبي</button>
         <button class="nav-tab" data-tab="exams" role="tab">الامتحانات</button>
       </nav>
 
@@ -96,9 +96,9 @@
             <span class="drawer-num">07</span>
             <span class="drawer-text">المصطلحات</span>
           </button>
-          <button type="button" class="drawer-item d-teal" data-tab="midterm">
+          <button type="button" class="drawer-item d-teal" data-tab="quiz">
             <span class="drawer-num">08</span>
-            <span class="drawer-text">امتحان الميدتيرم</span>
+            <span class="drawer-text">كويز تدريبي</span>
           </button>
           <button type="button" class="drawer-item d-indigo" data-tab="exams">
             <span class="drawer-num">09</span>
@@ -243,16 +243,16 @@
       </div>
     </section>
 
-    <!-- MIDTERM EXAM TAB (Unsolved + Solved PDFs & Interactive Practice) -->
-    <section id="tab-midterm" class="tab-panel theme-teal">
+    <!-- PRACTICE QUIZ TAB (Unsolved + Solved PDFs & Interactive Practice) -->
+    <section id="tab-quiz" class="tab-panel theme-teal">
       <div class="section-banner banner-teal">
         <div>
-          <h2>امتحان الميدتيرم — <bdi dir="ltr">IT 205 (2026/2027)</bdi></h2>
-          <p>نسخة منسّقة بالكامل من امتحان الميدتيرم (20 سؤالاً) بصيغة <bdi dir="ltr">PDF</bdi> بدون حل للتدريب وبحل نموذجي مشروح خطوة بخطوة، بالإضافة لتدريب تفاعلي فوري.</p>
+          <h2>كويز تدريبي — <bdi dir="ltr">IT 205 Practice Quiz</bdi></h2>
+          <p>نسخة منسّقة بالكامل من الكويز التدريبي (20 سؤالاً) بصيغة <bdi dir="ltr">PDF</bdi> بدون حل للتدريب وبحل نموذجي مشروح خطوة بخطوة، بالإضافة لتدريب تفاعلي فوري.</p>
         </div>
-        <span class="banner-pill" dir="ltr">MIDTERM • 20 MCQs</span>
+        <span class="banner-pill" dir="ltr">PRACTICE QUIZ • 20 MCQs</span>
       </div>
-      <div id="midtermContainer" class="cards-stack"></div>
+      <div id="quizPracticeContainer" class="cards-stack"></div>
     </section>
 
     <section id="tab-exams" class="tab-panel theme-indigo">
