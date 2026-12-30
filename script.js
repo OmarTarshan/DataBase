@@ -1867,16 +1867,19 @@ HAVING COUNT(*) > 1;`,
 ];
 
 const SECTION_META = {
-  theory: { label: 'النظري والـ ERD', dotColor: '#3b82f6' },
-  mapping: { label: 'الـ Mapping', dotColor: '#10b981' },
-  sql: { label: 'SQL', dotColor: '#f59e0b' },
-  select: { label: 'SELECT', dotColor: '#8b5cf6' },
-  glossary: { label: 'المصطلحات', dotColor: '#f43f5e' },
-  exams: { label: 'الامتحانات', dotColor: '#6366f1' }
+  all: { label: 'الكل', dotColor: '#0f766e' },
+  theory: { label: 'النظري و ERD', dotColor: '#1d4ed8' },
+  mapping: { label: 'Mapping', dotColor: '#047857' },
+  sql: { label: 'DDL & DML', dotColor: '#d97706' },
+  select: { label: 'SELECT', dotColor: '#7c3aed' },
+  flashcards: { label: 'البطاقات', dotColor: '#0f766e' },
+  sqllab: { label: 'تطبيق SQL', dotColor: '#4338ca' },
+  glossary: { label: 'المصطلحات', dotColor: '#e11d48' },
+  exams: { label: 'الامتحانات', dotColor: '#4338ca' }
 };
 
 const state = {
-  activeTab: 'theory',
+  activeTab: 'all',
   activeLabIndex: 0,
   activeGlossaryFilter: 'الكل',
   selectedExamIndex: 0,
@@ -2055,7 +2058,10 @@ function buildTopicCard(item, index = 0) {
           <span class="num-badge">${numStr}</span>
           <h3 class="card-title">${escapeHtml(item.title)}</h3>
         </div>
-        ${badgeHtml}
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="star-btn" data-bm-type="topics" data-bm-id="${escapeHtml(item.id || item.title)}" title="حفظ في المحفوظات" aria-label="حفظ الدرس">☆</button>
+          ${badgeHtml}
+        </div>
       </div>
       <div class="neo-card-body">
         ${summaryHtml}
@@ -2076,7 +2082,10 @@ function buildGlossaryCard(term) {
     <article class="glossary-card">
       <div class="glossary-head">
         <span class="glossary-en">${escapeHtml(term.en)}</span>
-        <span class="topic-pill">${escapeHtml(term.category)}</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="star-btn" data-bm-type="terms" data-bm-id="${escapeHtml(term.en)}" title="حفظ المصطلح" aria-label="حفظ المصطلح">☆</button>
+          <span class="topic-pill">${escapeHtml(term.category)}</span>
+        </div>
       </div>
       <div class="glossary-body">
         <div class="glossary-ar">${escapeHtml(term.ar)}</div>
@@ -2217,6 +2226,7 @@ function switchTab(tabName) {
     document.getElementById('activeSectionDot').style.backgroundColor = meta.dotColor;
     document.getElementById('menuToggleLabel').textContent = meta.label;
   }
+  if (window.DB_SYNC_STARS) window.DB_SYNC_STARS();
 }
 
 function initSearch() {
@@ -2484,19 +2494,24 @@ function renderCurrentQuestion() {
     </button>
   `).join('');
 
+  const qKey = `${exam.title || 'exam'}::${idx}`;
   document.getElementById('questionCard').innerHTML = `
     <div class="neo-card-head">
       <div class="neo-head-right">
         <span class="num-badge">${String(idx + 1).padStart(2, '0')}</span>
         <h3 class="card-title">${escapeHtml(q.question)}</h3>
       </div>
-      <span class="topic-pill">${escapeHtml(q.typeLabel || 'اختيار من متعدد')}</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="star-btn" data-bm-type="questions" data-bm-id="${escapeHtml(qKey)}" title="حفظ السؤال في المحفوظات" aria-label="حفظ السؤال">☆</button>
+        <span class="topic-pill">${escapeHtml(q.typeLabel || 'اختيار من متعدد')}</span>
+      </div>
     </div>
     <div class="neo-card-body">
       ${codeHtml}
       <div class="options-list">${optionsHtml}</div>
     </div>
   `;
+  if (window.DB_SYNC_STARS) window.DB_SYNC_STARS();
 
   document.querySelectorAll('#questionCard .option-btn').forEach(btn => {
     btn.addEventListener('click', () => {

@@ -1,38 +1,49 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مراجعة قواعد البيانات | Database Systems (IT205)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top-header">
     <div class="container header-bar">
-      <div class="brand-group">
+      <div class="brand-group" style="cursor:pointer;" onclick="switchTab('all')">
         <span class="brand-pill">IT205</span>
-        <span class="brand-title">DB Systems Review</span>
+        <span class="brand-title">DB Systems &amp; SQL</span>
       </div>
 
       <nav class="desktop-nav" role="tablist" aria-label="أقسام الموقع">
-        <button class="nav-tab active" data-tab="theory" role="tab">النظري والـ ERD</button>
-        <button class="nav-tab" data-tab="mapping" role="tab">الـ Mapping</button>
-        <button class="nav-tab" data-tab="sql" role="tab">الـ SQL</button>
-        <button class="nav-tab" data-tab="select" role="tab">SELECT</button>
+        <button class="nav-tab active" data-tab="all" role="tab">الكل</button>
+        <button class="nav-tab" data-tab="theory" role="tab">النظري و <bdi dir="ltr">ERD</bdi></button>
+        <button class="nav-tab" data-tab="mapping" role="tab"><bdi dir="ltr">Mapping</bdi></button>
+        <button class="nav-tab" data-tab="sql" role="tab"><bdi dir="ltr">DDL &amp; DML</bdi></button>
+        <button class="nav-tab" data-tab="select" role="tab"><bdi dir="ltr">SELECT</bdi></button>
+        <button class="nav-tab" data-tab="flashcards" role="tab">البطاقات</button>
+        <button class="nav-tab" data-tab="sqllab" role="tab">تطبيق <bdi dir="ltr">SQL</bdi></button>
         <button class="nav-tab" data-tab="glossary" role="tab">المصطلحات</button>
         <button class="nav-tab" data-tab="exams" role="tab">الامتحانات</button>
       </nav>
 
       <div class="header-controls">
+        <button type="button" id="openSavedBtn" class="saved-header-btn" title="المحفوظات">
+          <span>⭐</span>
+          <span class="saved-btn-label">المحفوظات</span>
+          <span id="savedCountBadge" class="saved-count-badge" style="display:none;">0</span>
+        </button>
+        <button type="button" id="themeToggleBtn" class="icon-action-btn" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري">
+          <span id="themeToggleIcon">🌙</span>
+        </button>
         <button type="button" id="searchToggleBtn" class="icon-action-btn" aria-label="بحث" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
         </button>
         <button type="button" id="menuToggleBtn" class="menu-toggle-btn" aria-expanded="false" aria-controls="mobileDrawer">
           <span class="active-dot" id="activeSectionDot"></span>
-          <span id="menuToggleLabel">الأقسام</span>
+          <span id="menuToggleLabel">الكل</span>
           <svg class="menu-icon-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
           <svg class="menu-icon-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
         </button>
@@ -52,29 +63,41 @@
       <div class="container drawer-inner">
         <div class="drawer-title">اختر القسم</div>
         <div class="drawer-grid">
-          <button type="button" class="drawer-item d-blue active" data-tab="theory">
+          <button type="button" class="drawer-item d-teal active" data-tab="all">
+            <span class="drawer-num">00</span>
+            <span class="drawer-text">الكل (الأقسام)</span>
+          </button>
+          <button type="button" class="drawer-item d-blue" data-tab="theory">
             <span class="drawer-num">01</span>
-            <span class="drawer-text">النظري والـ ERD</span>
+            <span class="drawer-text">النظري و <bdi dir="ltr">ERD</bdi></span>
           </button>
           <button type="button" class="drawer-item d-green" data-tab="mapping">
             <span class="drawer-num">02</span>
-            <span class="drawer-text">الـ Mapping</span>
+            <span class="drawer-text"><bdi dir="ltr">Mapping</bdi></span>
           </button>
           <button type="button" class="drawer-item d-amber" data-tab="sql">
             <span class="drawer-num">03</span>
-            <span class="drawer-text">SQL (DDL &amp; DML)</span>
+            <span class="drawer-text"><bdi dir="ltr">SQL (DDL &amp; DML)</bdi></span>
           </button>
           <button type="button" class="drawer-item d-purple" data-tab="select">
             <span class="drawer-num">04</span>
-            <span class="drawer-text">استعلامات SELECT</span>
+            <span class="drawer-text">استعلامات <bdi dir="ltr">SELECT</bdi></span>
+          </button>
+          <button type="button" class="drawer-item d-teal" data-tab="flashcards">
+            <span class="drawer-num">05</span>
+            <span class="drawer-text">بطاقات المراجعة</span>
+          </button>
+          <button type="button" class="drawer-item d-indigo" data-tab="sqllab">
+            <span class="drawer-num">06</span>
+            <span class="drawer-text">تطبيق عملي <bdi dir="ltr">SQL</bdi></span>
           </button>
           <button type="button" class="drawer-item d-rose" data-tab="glossary">
-            <span class="drawer-num">05</span>
-            <span class="drawer-text">المصطلحات والتريكات</span>
+            <span class="drawer-num">07</span>
+            <span class="drawer-text">المصطلحات</span>
           </button>
           <button type="button" class="drawer-item d-indigo" data-tab="exams">
-            <span class="drawer-num">06</span>
-            <span class="drawer-text">التدريبات والامتحانات</span>
+            <span class="drawer-num">08</span>
+            <span class="drawer-text">الامتحانات</span>
           </button>
         </div>
       </div>
@@ -86,33 +109,15 @@
   <main class="container main-content">
     <section id="heroCard" class="hero-card">
       <div class="hero-rainbow-bar">
+        <span class="rb-teal"></span>
         <span class="rb-blue"></span>
-        <span class="rb-green"></span>
         <span class="rb-amber"></span>
         <span class="rb-purple"></span>
       </div>
       <div class="hero-body">
-        <div class="hero-tag">IT205 &bull; SQL SERVER (T-SQL)</div>
-        <h2>شرح ومراجعة قواعد البيانات مع أمثلة SQL وتدريبات تفاعلية</h2>
-        <p>دليل مراجعة متكامل يغطي النظري والـ ERD برسومات SVG، قواعد الـ Mapping السبع، أوامر SQL Server مع جداول Before &amp; After، استعلامات SELECT، قاموس المصطلحات الصعبة، وتدريبات وامتحانات بتصحيح تلقائي.</p>
-        <div class="stats-grid">
-          <div class="stat-card stat-blue">
-            <div class="stat-num" id="statTopics">21</div>
-            <div class="stat-label">موضوع وشرح تفصيلي</div>
-          </div>
-          <div class="stat-card stat-green">
-            <div class="stat-num" id="statTerms">20</div>
-            <div class="stat-label">مصطلح إنجليزي مهم</div>
-          </div>
-          <div class="stat-card stat-purple">
-            <div class="stat-num" id="statTraps">9</div>
-            <div class="stat-label">تريكة وفخ امتحان</div>
-          </div>
-          <div class="stat-card stat-amber">
-            <div class="stat-num" id="statExams">6</div>
-            <div class="stat-label">امتحانات وتدريبات عملية</div>
-          </div>
-        </div>
+        <div class="hero-tag" dir="ltr">IT205 &bull; SQL SERVER (T-SQL)</div>
+        <h2>مراجعة قواعد البيانات وأوامر <bdi dir="ltr">SQL Server</bdi> بالتطبيق العملي</h2>
+        <p>مرجع عملي شامل لمنهج <bdi dir="ltr">IT205</bdi>: النظري ومخططات <bdi dir="ltr">ERD</bdi>، قواعد <bdi dir="ltr">Mapping</bdi>، أوامر <bdi dir="ltr">DDL</bdi> و<bdi dir="ltr">DML</bdi>، استعلامات <bdi dir="ltr">SELECT</bdi> و<bdi dir="ltr">GROUP BY</bdi>، بطاقات مراجعة، وتطبيق عملي تفاعلي لكتابة وتشغيل استعلامات <bdi dir="ltr">SQL</bdi>.</p>
       </div>
     </section>
 
@@ -127,11 +132,16 @@
       <div id="searchResultsGrid" class="cards-stack"></div>
     </section>
 
-    <section id="tab-theory" class="tab-panel active theme-blue">
+    <!-- ALL SECTIONS OVERVIEW CARDS -->
+    <section id="tab-all" class="tab-panel active theme-teal">
+      <div id="allSectionsGrid" class="section-cards-grid"></div>
+    </section>
+
+    <section id="tab-theory" class="tab-panel theme-blue">
       <div class="section-banner banner-blue">
         <div>
-          <h2>القسم الأول — الأساسيات النظرية ومخطط الـ ERD</h2>
-          <p>مفاهيم قواعد البيانات، معمارية الـ DBMS، تحليل المتطلبات، وعناصر الـ Entity Relationship Diagram.</p>
+          <h2>القسم الأول — الأساسيات النظرية ومخطط <bdi dir="ltr">ERD</bdi></h2>
+          <p>مفاهيم قواعد البيانات، معمارية <bdi dir="ltr">DBMS</bdi>، تحليل المتطلبات، وعناصر <bdi dir="ltr">Entity Relationship Diagram</bdi>.</p>
         </div>
         <span class="banner-pill">SECTION 01</span>
       </div>
@@ -141,8 +151,8 @@
     <section id="tab-mapping" class="tab-panel theme-green">
       <div class="section-banner banner-green">
         <div>
-          <h2>القسم الثاني — تحويل الـ ERD إلى جداول (Mapping)</h2>
-          <p>القواعد السبع لتحويل الكيانات والصفات والعلاقات إلى Database Schema جاهز للتنفيذ.</p>
+          <h2>القسم الثاني — تحويل <bdi dir="ltr">ERD</bdi> إلى جداول (<bdi dir="ltr">Mapping</bdi>)</h2>
+          <p>القواعد السبع لتحويل الكيانات والصفات والعلاقات إلى <bdi dir="ltr">Database Schema</bdi> جاهز للتنفيذ.</p>
         </div>
         <span class="banner-pill">SECTION 02</span>
       </div>
@@ -152,8 +162,8 @@
     <section id="tab-sql" class="tab-panel theme-amber">
       <div class="section-banner banner-amber">
         <div>
-          <h2>القسم الثالث — أوامر الـ DDL والـ DML في SQL Server</h2>
-          <p>إنشاء وتعديل الجداول، القيود الستة، وتعديل البيانات مع جداول Before &amp; After الملونة.</p>
+          <h2>القسم الثالث — أوامر <bdi dir="ltr">DDL</bdi> و<bdi dir="ltr">DML</bdi> في <bdi dir="ltr">SQL Server</bdi></h2>
+          <p>إنشاء وتعديل الجداول، القيود الستة (<bdi dir="ltr">Constraints</bdi>)، وتعديل البيانات مع جداول <bdi dir="ltr">Before &amp; After</bdi>.</p>
         </div>
         <span class="banner-pill">SECTION 03</span>
       </div>
@@ -163,26 +173,59 @@
     <section id="tab-select" class="tab-panel theme-purple">
       <div class="section-banner banner-purple">
         <div>
-          <h2>القسم الرابع — استعلامات SELECT وتحليل البيانات</h2>
-          <p>ترتيب التنفيذ المنطقي، الفلترة، الترتيب، دوال التجميع، الـ GROUP BY والـ HAVING مع ناتج كل استعلام.</p>
+          <h2>القسم الرابع — استعلامات <bdi dir="ltr">SELECT</bdi> و<bdi dir="ltr">GROUP BY</bdi></h2>
+          <p>ترتيب التنفيذ المنطقي، الفلترة، الترتيب، دوال التجميع، <bdi dir="ltr">GROUP BY</bdi> و<bdi dir="ltr">HAVING</bdi> مع ناتج كل استعلام.</p>
         </div>
         <span class="banner-pill">SECTION 04</span>
       </div>
       <div id="selectContainer" class="cards-stack"></div>
     </section>
 
+    <!-- FLASHCARDS TAB -->
+    <section id="tab-flashcards" class="tab-panel theme-teal">
+      <div class="section-banner banner-teal">
+        <div>
+          <h2>بطاقات المراجعة (<bdi dir="ltr">Flashcards</bdi>)</h2>
+          <p>راجع قواعد <bdi dir="ltr">ERD</bdi> و<bdi dir="ltr">Mapping</bdi> و<bdi dir="ltr">DDL / DML</bdi> و<bdi dir="ltr">SELECT</bdi> بترتيب ثابت بدون تكرار مع حفظ البطاقات المهمة.</p>
+        </div>
+        <span class="banner-pill" id="dbFcMasteredBadge">0 / 18</span>
+      </div>
+      <div id="dbFcFilters" class="pill-group" style="margin-bottom:16px;">
+        <button type="button" class="pill-btn active" data-dbfc="all">الكل</button>
+        <button type="button" class="pill-btn" data-dbfc="erd"><bdi dir="ltr">ERD</bdi></button>
+        <button type="button" class="pill-btn" data-dbfc="mapping"><bdi dir="ltr">Mapping</bdi></button>
+        <button type="button" class="pill-btn" data-dbfc="sql"><bdi dir="ltr">DDL &amp; DML</bdi></button>
+        <button type="button" class="pill-btn" data-dbfc="select"><bdi dir="ltr">SELECT</bdi></button>
+        <button type="button" class="pill-btn" data-dbfc="saved">⭐ المحفوظة فقط</button>
+      </div>
+      <div id="dbFlashcardsContainer"></div>
+    </section>
+
+    <!-- INTERACTIVE SQL PRACTICE LAB TAB -->
+    <section id="tab-sqllab" class="tab-panel theme-indigo">
+      <div class="section-banner banner-indigo">
+        <div>
+          <h2>تطبيق عملي — اكتب استعلام <bdi dir="ltr">SQL</bdi> بنفسك</h2>
+          <p>طبّق على جدول <bdi dir="ltr">Students</bdi> الحقيقي وشاهد ناتج استعلامك مباشرة مع تصحيح ذكي ومرن يقبل الطرق الصحيحة المكافئة.</p>
+        </div>
+        <span class="banner-pill" id="sqlLabProgressBadge">0 / 10</span>
+      </div>
+      <div id="sqlLabSchemaBox" class="neo-card" style="margin-bottom:18px;"></div>
+      <div id="sqlLabChallengesContainer" class="cards-stack"></div>
+    </section>
+
     <section id="tab-glossary" class="tab-panel theme-rose">
       <div class="section-banner banner-rose">
         <div>
-          <h2>القسم الخامس — المصطلحات الصعبة وتوقعات الأسئلة</h2>
-          <p>أهم الكلمات الإنجليزية في السلايدات، وكيف تأتي الأفكار والتريكات المشهورة في الامتحان.</p>
+          <h2>المصطلحات وتوقعات الأسئلة</h2>
+          <p>أهم المصطلحات الإنجليزية في المنهج وأفكار الأسئلة الشائعة في الامتحان.</p>
         </div>
-        <span class="banner-pill">SECTION 05</span>
+        <span class="banner-pill">GLOSSARY</span>
       </div>
 
       <div class="sub-tabs" data-group="glossary">
-        <button type="button" class="sub-tab active" data-subtab="terms">قاموس المصطلحات الصعبة</button>
-        <button type="button" class="sub-tab" data-subtab="traps">توقعات وتريكات الأسئلة</button>
+        <button type="button" class="sub-tab active" data-subtab="terms">قاموس المصطلحات</button>
+        <button type="button" class="sub-tab" data-subtab="traps">توقعات الأسئلة</button>
       </div>
 
       <div id="subtab-terms" class="sub-panel active" data-group="glossary">
@@ -198,10 +241,10 @@
     <section id="tab-exams" class="tab-panel theme-indigo">
       <div class="section-banner banner-indigo">
         <div>
-          <h2>القسم السادس — التدريبات العملية والامتحانات الشاملة</h2>
+          <h2>التدريبات العملية والامتحانات الشاملة</h2>
           <p>طبّق على قواعد بيانات كاملة واختبر نفسك في أسئلة متنوعة بتايمر اختياري وتصحيح تلقائي.</p>
         </div>
-        <span class="banner-pill">SECTION 06</span>
+        <span class="banner-pill">EXAMS</span>
       </div>
 
       <div class="sub-tabs" data-group="exams">
@@ -260,12 +303,39 @@
     </section>
   </main>
 
+  <!-- Minimal Neo-Brutalist Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; 2026 Omar Tarshan — دليل مراجعة قواعد البيانات (Database Systems Review)</p>
+      <p dir="ltr">
+        © 2026 • Developed by
+        <a href="https://omartarshan.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Eng. Omar Tarshan</a>
+      </p>
     </div>
   </footer>
 
+  <!-- Saved Bookmarks Modal -->
+  <div id="savedModal" class="saved-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="المحفوظات">
+    <div class="saved-modal-panel">
+      <div class="saved-modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:1.15rem;">⭐</span>
+          <h3 style="margin:0;">المحفوظات — مراجعة سريعة قبل الامتحان</h3>
+          <span id="savedModalTotal" class="saved-count-badge">0</span>
+        </div>
+        <button type="button" id="closeSavedBtn" class="icon-action-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="pill-group" id="savedFilterTabs" style="margin-bottom:14px;">
+        <button type="button" class="pill-btn active" data-saved-tab="all">الكل</button>
+        <button type="button" class="pill-btn" data-saved-tab="topics">الدروس</button>
+        <button type="button" class="pill-btn" data-saved-tab="terms">المصطلحات</button>
+        <button type="button" class="pill-btn" data-saved-tab="flashcards">البطاقات</button>
+        <button type="button" class="pill-btn" data-saved-tab="questions">الأسئلة</button>
+      </div>
+      <div id="savedModalBody" class="saved-modal-body"></div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
+  <script src="enhancements.js"></script>
 </body>
 </html>
