@@ -2,6 +2,13 @@
    IT205 Database Systems — Dark Mode, Section Cards, Bookmarks,
    Flashcards (Strict Scope, Zero JOIN), & Output-Driven SQL Lab
    ========================================================= */
+if (typeof Promise.withResolvers !== "function") {
+  Promise.withResolvers = function () {
+    let resolve, reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    return { promise, resolve, reject };
+  };
+}
 (function () {
   const THEME_KEY = "it205_theme_v1";
   const BM_KEY = "it205_bookmarks_v1";
@@ -1041,16 +1048,134 @@
   ];
 
   let quizPdfMode = "unsolved";
+  let quizPdfScale = "fit"; // "fit" or number
+  let quizPdfExpanded = false;
+  let quizPdfPage = 1;
+  let quizPdfNumPages = 0;
+  let quizPdfRenderSeq = 0;
+  let dbPdfJsPromise = null;
   const quizAnswers = {};
+
+  async function loadDbPdfJs() {
+    if (!dbPdfJsPromise) {
+      dbPdfJsPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.min.mjs").then((lib) => {
+        lib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.worker.min.mjs";
+        return lib;
+      });
+    }
+    return dbPdfJsPromise;
+  }
+
+  async function renderDbPdfPages(pdfUrl) {
+    const seq = ++quizPdfRenderSeq;
+    const stage = document.getElementById("dbPdfStage");
+    const pageLabel = document.getElementById("dbPdfPageLabel");
+    const zoomLabel = document.getElementById("dbPdfZoomLabel");
+    if (!stage) return;
+
+    if (zoomLabel) {
+      zoomLabel.textContent = quizPdfScale === "fit" ? "ملاءمة" : `${Math.round(quizPdfScale * 100)}%`;
+    }
+    stage.innerHTML = `<div class="db-pdf-loading">جاري تحميل صفحات الـ PDF...</div>`;
+    if (pageLabel) pageLabel.textContent = "— / —";
+
+    try {
+      const pdfjsLib = await loadDbPdfJs();
+      if (seq !== quizPdfRenderSeq) return;
+
+      const res = await fetch(pdfUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (seq !== quizPdfRenderSeq) return;
+
+      const loadingTask = pdfjsLib.getDocument({
+        data: bytes,
+        cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/cmaps/",
+        cMapPacked: true,
+        standardFontDataUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/standard_fonts/",
+        useSystemFonts: true
+      });
+      const pdfDoc = await loadingTask.promise;
+      if (seq !== quizPdfRenderSeq) {
+        pdfDoc.destroy();
+        return;
+      }
+
+      quizPdfNumPages = pdfDoc.numPages;
+      quizPdfPage = 1;
+      if (pageLabel) pageLabel.textContent = `1 / ${quizPdfNumPages}`;
+      stage.innerHTML = "";
+      stage.scrollTop = 0;
+
+      const availW = Math.max(260, stage.clientWidth - 28);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        if (seq !== quizPdfRenderSeq) break;
+        const page = await pdfDoc.getPage(p);
+        if (seq !== quizPdfRenderSeq) break;
+
+        const baseVp = page.getViewport({ scale: 1 });
+        const effScale = quizPdfScale === "fit" ? Math.min(2.2, availW / baseVp.width) : quizPdfScale;
+        const vp = page.getViewport({ scale: effScale });
+
+        const slot = document.createElement("div");
+        slot.className = "db-pdf-page-slot";
+        slot.dataset.page = String(p);
+
+        const canvas = document.createElement("canvas");
+        canvas.dir = "ltr";
+        canvas.width = Math.floor(vp.width * dpr);
+        canvas.height = Math.floor(vp.height * dpr);
+        canvas.style.width = `${Math.floor(vp.width)}px`;
+        canvas.style.height = `${Math.floor(vp.height)}px`;
+
+        const badge = document.createElement("span");
+        badge.className = "db-pdf-page-num";
+        badge.textContent = String(p);
+
+        slot.appendChild(canvas);
+        slot.appendChild(badge);
+        stage.appendChild(slot);
+
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.direction = "ltr";
+          const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined;
+          await page.render({ canvasContext: ctx, viewport: vp, transform }).promise;
+        }
+      }
+    } catch {
+      if (seq !== quizPdfRenderSeq) return;
+      stage.innerHTML = `<div class="db-pdf-error">تعذّر عرض الملف مباشرة داخل الصفحة. استخدم زر «فتح في تبويب جديد» أو «تحميل» في الشريط أعلاه.</div>`;
+    }
+  }
+
+  function jumpDbPdfPage(target) {
+    const stage = document.getElementById("dbPdfStage");
+    if (!stage || quizPdfNumPages === 0) return;
+    const clamped = Math.max(1, Math.min(quizPdfNumPages, target));
+    quizPdfPage = clamped;
+    const label = document.getElementById("dbPdfPageLabel");
+    if (label) label.textContent = `${clamped} / ${quizPdfNumPages}`;
+    const el = stage.querySelector(`[data-page="${clamped}"]`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   function renderPracticeQuizSection() {
     const container = document.getElementById("quizPracticeContainer");
     if (!container) return;
 
-    const pdfBase = quizPdfMode === "solved"
+    const isSolved = quizPdfMode === "solved";
+    const pdfBase = isSolved
       ? "quiz/IT205-Practice-Quiz-Solved.pdf"
       : "quiz/IT205-Practice-Quiz-Unsolved.pdf";
-    const pdfEmbedUrl = `${pdfBase}#navpanes=0&view=FitH`;
+    const pdfDownloadName = isSolved
+      ? "IT205-Practice-Quiz-Solved.pdf"
+      : "IT205-Practice-Quiz-Unsolved.pdf";
+    const pdfTitle = isSolved
+      ? "كويز تدريبي (محلول بالشرح) — PDF"
+      : "كويز تدريبي (بدون حل) — PDF";
 
     const answeredCount = Object.keys(quizAnswers).length;
     const correctCount = Object.entries(quizAnswers).filter(([n, idx]) => {
@@ -1070,16 +1195,46 @@
         <div class="neo-card-body">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="${quizPdfMode === "unsolved" ? "btn-primary" : "btn-secondary"}" id="quizShowUnsolved">📄 عرض نسخة بدون حل (للتدريب)</button>
-              <button type="button" class="${quizPdfMode === "solved" ? "btn-primary" : "btn-secondary"}" id="quizShowSolved">✅ عرض النسخة المحلولة بالشرح</button>
+              <button type="button" class="${!isSolved ? "btn-primary" : "btn-secondary"}" id="quizShowUnsolved">📄 عرض بدون حل (للتدريب)</button>
+              <button type="button" class="${isSolved ? "btn-primary" : "btn-secondary"}" id="quizShowSolved">✅ عرض بالحل والشرح</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a href="quiz/IT205-Practice-Quiz-Unsolved.pdf" download class="btn-secondary" style="text-decoration:none;">⬇ تحميل بدون حل</a>
-              <a href="quiz/IT205-Practice-Quiz-Solved.pdf" download class="btn-primary" style="text-decoration:none;">⬇ تحميل المحلول</a>
+              <a href="quiz/IT205-Practice-Quiz-Unsolved.pdf" download="IT205-Practice-Quiz-Unsolved.pdf" class="btn-secondary" style="text-decoration:none;">⬇ تحميل بدون حل</a>
+              <a href="quiz/IT205-Practice-Quiz-Solved.pdf" download="IT205-Practice-Quiz-Solved.pdf" class="btn-primary" style="text-decoration:none;">⬇ تحميل المحلول</a>
             </div>
           </div>
-          <div style="border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--surface-alt);">
-            <iframe src="${pdfEmbedUrl}" title="IT205 Practice Quiz PDF" style="width:100%;height:560px;border:0;display:block;"></iframe>
+
+          <div class="db-pdf-viewer ${quizPdfExpanded ? "is-fullscreen" : ""}" id="dbPdfViewerShell">
+            <div class="db-pdf-toolbar">
+              <strong class="db-pdf-title">${escapeHtml(pdfTitle)}</strong>
+
+              <div class="db-pdf-controls">
+                <div class="db-pdf-pill-group">
+                  <button type="button" class="db-pdf-pill-btn" id="dbPdfPrev" title="الصفحة السابقة">›</button>
+                  <span class="db-pdf-pill-label" id="dbPdfPageLabel" dir="ltr">— / —</span>
+                  <button type="button" class="db-pdf-pill-btn" id="dbPdfNext" title="الصفحة التالية">‹</button>
+                </div>
+
+                <div class="db-pdf-pill-group">
+                  <button type="button" class="db-pdf-pill-btn" id="dbPdfZoomOut" title="تصغير">−</button>
+                  <button type="button" class="db-pdf-pill-btn db-pdf-zoom-fit" id="dbPdfZoomFit" title="ملاءمة العرض">
+                    <span id="dbPdfZoomLabel">${quizPdfScale === "fit" ? "ملاءمة" : `${Math.round(quizPdfScale * 100)}%`}</span>
+                  </button>
+                  <button type="button" class="db-pdf-pill-btn" id="dbPdfZoomIn" title="تكبير">+</button>
+                </div>
+
+                <button type="button" class="btn-secondary db-pdf-action-btn" id="dbPdfExpand" title="توسيع / تصغير">
+                  ${quizPdfExpanded ? "✕ تصغير" : "⛶ توسيع"}
+                </button>
+              </div>
+
+              <div class="db-pdf-links">
+                <a href="${pdfBase}" target="_blank" rel="noopener noreferrer" class="btn-secondary db-pdf-action-btn" style="text-decoration:none;">↗ فتح في تبويب جديد</a>
+                <a href="${pdfBase}" download="${pdfDownloadName}" class="btn-primary db-pdf-action-btn" style="text-decoration:none;">⬇ تحميل</a>
+              </div>
+            </div>
+
+            <div class="db-pdf-stage" id="dbPdfStage" dir="ltr"></div>
           </div>
         </div>
       </div>
@@ -1122,12 +1277,51 @@
 
     document.getElementById("quizShowUnsolved").addEventListener("click", () => { quizPdfMode = "unsolved"; renderPracticeQuizSection(); });
     document.getElementById("quizShowSolved").addEventListener("click", () => { quizPdfMode = "solved"; renderPracticeQuizSection(); });
+    document.getElementById("dbPdfPrev").addEventListener("click", () => jumpDbPdfPage(quizPdfPage - 1));
+    document.getElementById("dbPdfNext").addEventListener("click", () => jumpDbPdfPage(quizPdfPage + 1));
+    document.getElementById("dbPdfZoomOut").addEventListener("click", () => {
+      quizPdfScale = Math.max(0.6, +(typeof quizPdfScale === "number" ? quizPdfScale - 0.2 : 0.9).toFixed(2));
+      renderDbPdfPages(pdfBase);
+    });
+    document.getElementById("dbPdfZoomIn").addEventListener("click", () => {
+      quizPdfScale = Math.min(2.4, +(typeof quizPdfScale === "number" ? quizPdfScale + 0.2 : 1.3).toFixed(2));
+      renderDbPdfPages(pdfBase);
+    });
+    document.getElementById("dbPdfZoomFit").addEventListener("click", () => {
+      quizPdfScale = "fit";
+      renderDbPdfPages(pdfBase);
+    });
+    document.getElementById("dbPdfExpand").addEventListener("click", () => {
+      quizPdfExpanded = !quizPdfExpanded;
+      renderPracticeQuizSection();
+    });
+
+    const stage = document.getElementById("dbPdfStage");
+    if (stage) {
+      stage.addEventListener("scroll", () => {
+        if (!quizPdfNumPages) return;
+        const midY = stage.scrollTop + stage.clientHeight * 0.35;
+        let best = 1, bestDist = Infinity;
+        stage.querySelectorAll(".db-pdf-page-slot").forEach((el) => {
+          const dist = Math.abs(el.offsetTop + el.offsetHeight * 0.4 - midY);
+          if (dist < bestDist) { bestDist = dist; best = Number(el.dataset.page); }
+        });
+        if (best !== quizPdfPage) {
+          quizPdfPage = best;
+          const lbl = document.getElementById("dbPdfPageLabel");
+          if (lbl) lbl.textContent = `${best} / ${quizPdfNumPages}`;
+        }
+      });
+    }
+
     container.querySelectorAll("[data-pq-q]").forEach(btn => {
       btn.addEventListener("click", () => {
         quizAnswers[Number(btn.dataset.pqQ)] = Number(btn.dataset.pqOpt);
         renderPracticeQuizSection();
       });
     });
+
+    renderDbPdfPages(pdfBase);
   }
 
   // Initial render
