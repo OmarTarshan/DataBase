@@ -2326,6 +2326,353 @@ function initSearch() {
   });
 }
 
+/* ---------- Interactive Multi-Table SQL Evaluator for Practical Labs (CompanyDB & UniversityDB) ---------- */
+function buildLabTablesMap(lab) {
+  const map = {};
+  (lab.tables || []).forEach(t => {
+    const rawName = (t.title || '').replace(/^Table\s*\d+\s*:\s*/i, '').trim();
+    const cols = (t.headers || []).map(h => h.replace(/\s*\([^)]*\)\s*/g, '').trim());
+    const rows = (t.rows || []).map(r => {
+      const obj = {};
+      cols.forEach((c, idx) => {
+        const val = r[idx];
+        if (val === undefined || val === null || /^null$/i.test(String(val).trim())) {
+          obj[c] = null;
+        } else if (/^-?\d+(\.\d+)?$/.test(String(val).trim())) {
+          obj[c] = Number(val);
+        } else {
+          obj[c] = String(val);
+        }
+      });
+      return obj;
+    });
+    map[rawName.toLowerCase()] = { name: rawName, cols, rows };
+  });
+  return map;
+}
+
+function resolveLabCol(cols, raw) {
+  const clean = raw.trim().replace(/^\[|\]$/g, '');
+  return cols.find(c => c.toLowerCase() === clean.toLowerCase()) || null;
+}
+
+function parseLabLiteral(tok) {
+  const s = tok.trim();
+  if ((s.startsWith("'") && s.endsWith("'")) || (s.startsWith('"') && s.endsWith('"'))) return s.slice(1, -1);
+  if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+  if (/^null$/i.test(s)) return null;
+  return s;
+}
+
+function evalLabCondition(row, cols, expr) {
+  let e = expr.trim();
+  while (e.startsWith('(') && e.endsWith(')')) {
+    let depth = 0, wraps = true;
+    for (let i = 0; i < e.length - 1; i++) {
+      if (e[i] === '(') depth++;
+      else if (e[i] === ')') depth--;
+      if (depth === 0) { wraps = false; break; }
+    }
+    if (wraps) e = e.slice(1, -1).trim(); else break;
+  }
+
+  // Split top-level OR
+  const orParts = [];
+  let cur = '', depth = 0, inStr = false;
+  for (let i = 0; i < e.length; i++) {
+    const ch = e[i];
+    if (ch === "'" && e[i - 1] !== '\\') inStr = !inStr;
+    if (!inStr) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+      if (depth === 0 && /^\s+OR\s+/i.test(e.slice(i))) {
+        orParts.push(cur.trim());
+        const m = e.slice(i).match(/^\s+OR\s+/i);
+        i += m[0].length - 1;
+        cur = '';
+        continue;
+      }
+    }
+    cur += ch;
+  }
+  if (orParts.length) {
+    orParts.push(cur.trim());
+    return orParts.some(p => evalLabCondition(row, cols, p));
+  }
+
+  // Split top-level AND (ignoring BETWEEN ... AND ...)
+  const andParts = [];
+  cur = ''; depth = 0; inStr = false;
+  let inBetween = false;
+  for (let i = 0; i < e.length; i++) {
+    const ch = e[i];
+    if (ch === "'" && e[i - 1] !== '\\') inStr = !inStr;
+    if (!inStr) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+      if (depth === 0 && /^\bBETWEEN\b/i.test(e.slice(i))) inBetween = true;
+      if (depth === 0 && /^\s+AND\s+/i.test(e.slice(i))) {
+        if (inBetween) {
+          inBetween = false;
+        } else {
+          andParts.push(cur.trim());
+          const m = e.slice(i).match(/^\s+AND\s+/i);
+          i += m[0].length - 1;
+          cur = '';
+          continue;
+        }
+      }
+    }
+    cur += ch;
+  }
+  if (andParts.length) {
+    andParts.push(cur.trim());
+    return andParts.every(p => evalLabCondition(row, cols, p));
+  }
+
+  // IS [NOT] NULL
+  let m = e.match(/^(\[?\w+\]?)\s+IS\s+(NOT\s+)?NULL$/i);
+  if (m) {
+    const col = resolveLabCol(cols, m[1]);
+    if (!col) throw new Error(`العمود ${m[1]} غير موجود في هذا الجدول.`);
+    return m[2] ? row[col] !== null : row[col] === null;
+  }
+  // [NOT] BETWEEN
+  m = e.match(/^(\[?\w+\]?)\s+(NOT\s+)?BETWEEN\s+(.+?)\s+AND\s+(.+)$/i);
+  if (m) {
+    const col = resolveLabCol(cols, m[1]);
+    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
+    const v = row[col];
+    if (v === null) return false;
+    const lo = parseLabLiteral(m[3]), hi = parseLabLiteral(m[4]);
+    const ok = v >= lo && v <= hi;
+    return m[2] ? !ok : ok;
+  }
+  // [NOT] IN (...)
+  m = e.match(/^(\[?\w+\]?)\s+(NOT\s+)?IN\s*\(([^)]+)\)$/i);
+  if (m) {
+    const col = resolveLabCol(cols, m[1]);
+    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
+    const vals = m[3].split(',').map(x => parseLabLiteral(x));
+    const ok = vals.some(v => typeof v === 'string' && typeof row[col] === 'string'
+      ? v.toLowerCase() === row[col].toLowerCase()
+      : v === row[col]);
+    return m[2] ? !ok : ok;
+  }
+  // [NOT] LIKE
+  m = e.match(/^(\[?\w+\]?)\s+(NOT\s+)?LIKE\s+('[^']*'|"[^"]*")$/i);
+  if (m) {
+    const col = resolveLabCol(cols, m[1]);
+    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
+    const val = row[col];
+    if (val === null) return false;
+    const pat = parseLabLiteral(m[3]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.');
+    const ok = new RegExp(`^${pat}$`, 'i').test(String(val));
+    return m[2] ? !ok : ok;
+  }
+  // Standard comparisons
+  m = e.match(/^(\[?\w+\]?)\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/);
+  if (m) {
+    const col = resolveLabCol(cols, m[1]);
+    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
+    const a = row[col], b = parseLabLiteral(m[3]);
+    if (a === null) return false;
+    const op = m[2];
+    const cmpA = typeof a === 'string' && typeof b === 'string' ? a.toLowerCase() : a;
+    const cmpB = typeof a === 'string' && typeof b === 'string' ? b.toLowerCase() : b;
+    if (op === '=') return cmpA === cmpB;
+    if (op === '<>' || op === '!=') return cmpA !== cmpB;
+    if (op === '>') return cmpA > cmpB;
+    if (op === '<') return cmpA < cmpB;
+    if (op === '>=') return cmpA >= cmpB;
+    if (op === '<=') return cmpA <= cmpB;
+  }
+  throw new Error('صيغة شرط WHERE غير مفهومة. راجع المعاملات (=, >, <, BETWEEN, IN, LIKE, AND, OR).');
+}
+
+function computeLabAgg(fn, arg, groupRows, cols) {
+  const f = fn.toUpperCase();
+  if (f === 'COUNT') {
+    if (arg.trim() === '*') return groupRows.length;
+    const col = resolveLabCol(cols, arg);
+    if (!col) throw new Error(`العمود ${arg} غير موجود.`);
+    return groupRows.filter(r => r[col] !== null).length;
+  }
+  const col = resolveLabCol(cols, arg);
+  if (!col) throw new Error(`العمود ${arg} غير موجود.`);
+  const nums = groupRows.map(r => r[col]).filter(v => typeof v === 'number');
+  if (!nums.length) return null;
+  if (f === 'MAX') return Math.max(...nums);
+  if (f === 'MIN') return Math.min(...nums);
+  if (f === 'SUM') return nums.reduce((a, b) => a + b, 0);
+  if (f === 'AVG') return +(nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2);
+  throw new Error(`دالة غير مدعومة: ${fn}`);
+}
+
+function runLabSelect(rawSql, tablesMap) {
+  let sql = rawSql.replace(/--[^\n]*/g, '').replace(/\s+/g, ' ').trim().replace(/;+\s*$/, '');
+  if (!/^SELECT\b/i.test(sql)) throw new Error('الاستعلام يجب أن يبدأ بـ SELECT.');
+  if (/\bJOIN\b/i.test(sql)) throw new Error('هذا التدريب بدون JOIN — استخدم الاستعلام على جدول واحد.');
+
+  const fromMatch = sql.match(/\bFROM\s+(\[?\w+\]?)/i);
+  if (!fromMatch) throw new Error('تأكد من كتابة FROM متبوعة باسم الجدول.');
+  const tblKey = fromMatch[1].replace(/^\[|\]$/g, '').toLowerCase();
+  const tbl = tablesMap[tblKey];
+  if (!tbl) {
+    const names = Object.values(tablesMap).map(x => x.name).join(', ');
+    throw new Error(`الجدول "${fromMatch[1]}" غير موجود. الجداول المتاحة: ${names}`);
+  }
+
+  let selectPart = sql.slice(6, fromMatch.index).trim();
+  let rest = sql.slice(fromMatch.index + fromMatch[0].length).trim();
+
+  let distinct = false;
+  if (/^DISTINCT\b/i.test(selectPart)) { distinct = true; selectPart = selectPart.replace(/^DISTINCT\b/i, '').trim(); }
+  let topN = null;
+  const topM = selectPart.match(/^TOP\s*\(?\s*(\d+)\s*\)?/i);
+  if (topM) { topN = Number(topM[1]); selectPart = selectPart.slice(topM[0].length).trim(); }
+
+  const clauseIdx = (re) => { const m = rest.match(re); return m ? { idx: m.index, len: m[0].length } : null; };
+  const cWhere = clauseIdx(/\bWHERE\b/i);
+  const cGroup = clauseIdx(/\bGROUP\s+BY\b/i);
+  const cHaving = clauseIdx(/\bHAVING\b/i);
+  const cOrder = clauseIdx(/\bORDER\s+BY\b/i);
+
+  const sliceBetween = (startObj, nextObjs) => {
+    if (!startObj) return null;
+    const after = startObj.idx + startObj.len;
+    const ends = nextObjs.filter(Boolean).map(x => x.idx).filter(i => i > startObj.idx);
+    const end = ends.length ? Math.min(...ends) : rest.length;
+    return rest.slice(after, end).trim();
+  };
+
+  const whereStr = sliceBetween(cWhere, [cGroup, cHaving, cOrder]);
+  const groupStr = sliceBetween(cGroup, [cHaving, cOrder]);
+  const havingStr = sliceBetween(cHaving, [cOrder]);
+  const orderStr = sliceBetween(cOrder, []);
+
+  let rows = tbl.rows.slice();
+  if (whereStr) rows = rows.filter(r => evalLabCondition(r, tbl.cols, whereStr));
+
+  const rawItems = selectPart.split(',').map(x => x.trim()).filter(Boolean);
+  const hasAgg = rawItems.some(it => /\b(MAX|MIN|AVG|SUM|COUNT)\s*\(/i.test(it));
+
+  let headers = [];
+  let outRows = [];
+
+  if (groupStr || hasAgg) {
+    let groupCol = null;
+    if (groupStr) {
+      groupCol = resolveLabCol(tbl.cols, groupStr);
+      if (!groupCol) throw new Error(`عمود GROUP BY غير موجود: ${groupStr}`);
+    }
+    const groups = new Map();
+    if (groupCol) {
+      rows.forEach(r => {
+        const k = r[groupCol];
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(r);
+      });
+    } else {
+      groups.set('__ALL__', rows);
+    }
+
+    const parsedCols = rawItems.map(it => {
+      const aliasM = it.match(/^(.+?)\s+(?:AS\s+)?(\[?\w+\]?)$/i);
+      const expr = aliasM && !/^(MAX|MIN|AVG|SUM|COUNT)\s*\([^)]*\)$/i.test(it) ? aliasM[1].trim() : it;
+      const alias = aliasM && expr !== it ? aliasM[2].replace(/^\[|\]$/g, '') : expr;
+      const aggM = expr.match(/^(MAX|MIN|AVG|SUM|COUNT)\s*\(\s*([^)]+)\s*\)$/i);
+      if (aggM) return { kind: 'agg', fn: aggM[1], arg: aggM[2], label: alias };
+      const col = resolveLabCol(tbl.cols, expr);
+      if (!col) throw new Error(`العمود ${expr} غير موجود.`);
+      return { kind: 'col', col, label: alias === expr ? col : alias };
+    });
+    headers = parsedCols.map(c => c.label);
+
+    for (const [, gRows] of groups.entries()) {
+      if (havingStr) {
+        const hm = havingStr.match(/^(MAX|MIN|AVG|SUM|COUNT)\s*\(\s*([^)]+)\s*\)\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/i);
+        if (!hm) throw new Error('صيغة شرط HAVING غير صحيحة (مثال: HAVING COUNT(*) > 1).');
+        const val = computeLabAgg(hm[1], hm[2], gRows, tbl.cols);
+        const rhs = parseLabLiteral(hm[4]);
+        const op = hm[3];
+        const pass = op === '>' ? val > rhs : op === '<' ? val < rhs : op === '>=' ? val >= rhs : op === '<=' ? val <= rhs : op === '=' ? val === rhs : val !== rhs;
+        if (!pass) continue;
+      }
+      const outObj = {};
+      const outArr = parsedCols.map(pc => {
+        const v = pc.kind === 'agg' ? computeLabAgg(pc.fn, pc.arg, gRows, tbl.cols) : gRows[0][pc.col];
+        outObj[pc.label.toLowerCase()] = v;
+        if (pc.kind === 'col') outObj[pc.col.toLowerCase()] = v;
+        return v;
+      });
+      outRows.push({ arr: outArr, obj: outObj });
+    }
+  } else {
+    let parsedCols = [];
+    if (rawItems.length === 1 && rawItems[0] === '*') {
+      parsedCols = tbl.cols.map(c => ({ col: c, label: c }));
+    } else {
+      parsedCols = rawItems.map(it => {
+        const aliasM = it.match(/^(\[?\w+\]?)\s+(?:AS\s+)?(\[?\w+\]?)$/i);
+        const colName = aliasM ? aliasM[1] : it;
+        const col = resolveLabCol(tbl.cols, colName);
+        if (!col) throw new Error(`العمود ${colName} غير موجود في ${tbl.name}.`);
+        const label = aliasM ? aliasM[2].replace(/^\[|\]$/g, '') : col;
+        return { col, label };
+      });
+    }
+    headers = parsedCols.map(c => c.label);
+    outRows = rows.map(r => ({
+      arr: parsedCols.map(c => r[c.col]),
+      obj: Object.fromEntries(tbl.cols.map(c => [c.toLowerCase(), r[c]]))
+    }));
+  }
+
+  if (orderStr) {
+    const om = orderStr.match(/^(\[?\w+\]?)(?:\s+(ASC|DESC))?$/i);
+    if (!om) throw new Error('صيغة ORDER BY غير صحيحة (مثال: ORDER BY Salary DESC).');
+    const colKey = om[1].replace(/^\[|\]$/g, '').toLowerCase();
+    const desc = om[2] && om[2].toUpperCase() === 'DESC';
+    outRows.sort((a, b) => {
+      const va = a.obj[colKey], vb = b.obj[colKey];
+      if (va === vb) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      return (va > vb ? 1 : -1) * (desc ? -1 : 1);
+    });
+  }
+
+  let finalRows = outRows.map(x => x.arr);
+  if (distinct) {
+    const seen = new Set();
+    finalRows = finalRows.filter(r => {
+      const k = JSON.stringify(r);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+  if (topN !== null) finalRows = finalRows.slice(0, topN);
+  return { headers, rows: finalRows, hasOrder: Boolean(orderStr) };
+}
+
+function normalizeLabDml(sql) {
+  return sql
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([(),=;<>!+\-*])\s*/g, '$1')
+    .replace(/!=/g, '<>')
+    .replace(/;+$/, '')
+    .trim()
+    .toLowerCase();
+}
+
+const labDrafts = {};
+const labFeedback = {};
+const labLiveTables = {};
+const labShowSol = {};
+
 function renderLabs() {
   const labs = getSafeArray('PRACTICAL_LABS');
   const selector = document.getElementById('labsSelector');
@@ -2350,21 +2697,33 @@ function renderLabs() {
   });
 
   const lab = labs[state.activeLabIndex];
+  const tablesMap = buildLabTablesMap(lab);
   const tablesHtml = (lab.tables || []).map(t => renderTableHtml(t, true)).join('');
   const setupSqlHtml = lab.setupSql ? renderCodeBlock(lab.setupSql, 'Schema Setup (T-SQL)') : '';
 
-  const tasksHtml = (lab.tasks || []).map((task, i) => `
-    <div class="lab-task-item">
-      <div class="lab-task-header">
-        <strong>${i + 1}. ${escapeHtml(task.question)}</strong>
-        <button type="button" class="btn-secondary toggle-sol-btn" data-sol-id="sol-${i}">إظهار الحل</button>
+  const tasksHtml = (lab.tasks || []).map((task, i) => {
+    const key = `lab-${state.activeLabIndex}-t-${i}`;
+    const draft = labDrafts[key] || '';
+    const fb = labFeedback[key];
+    const live = labLiveTables[key];
+    const solOpen = Boolean(labShowSol[key]);
+
+    return `
+      <div class="lab-task-item">
+        <div class="lab-task-header">
+          <strong>${i + 1}. ${escapeHtml(task.question)}</strong>
+        </div>
+        <textarea dir="ltr" class="sql-editor" id="ed-${key}" spellcheck="false" placeholder="Write your SQL query here...">${escapeHtml(draft)}</textarea>
+        <div class="sql-lab-actions">
+          <button type="button" class="btn-primary" data-run-lab="${i}">تشغيل وتحقق ▶</button>
+          <button type="button" class="btn-secondary" data-sol-lab="${i}">${solOpen ? 'إخفاء الحل' : '👁️ إظهار الحل'}</button>
+        </div>
+        ${fb ? `<div class="sql-fb ${fb.ok ? 'ok' : 'err'}">${fb.ok ? '✓ ' : '✕ '}${escapeHtml(fb.msg)}</div>` : ''}
+        ${live ? `<div class="sql-live-result">${renderTableHtml({ title: 'ناتج استعلامك (Live Output):', headers: live.headers, rows: live.rows.map(r => r.map(v => (v === null ? 'NULL' : String(v)))) }, true)}</div>` : ''}
+        ${solOpen ? `<div style="margin-top:10px;">${renderCodeBlock(task.answerSql, 'الحل النموذجي')}${task.note ? `<div class="note-box">${escapeHtml(task.note)}</div>` : ''}</div>` : ''}
       </div>
-      <div id="sol-${i}" class="hidden">
-        ${renderCodeBlock(task.answerSql, 'الحل النموذجي')}
-        ${task.note ? `<div class="note-box">${escapeHtml(task.note)}</div>` : ''}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 
   container.innerHTML = `
     <article class="neo-card">
@@ -2384,11 +2743,78 @@ function renderLabs() {
     </article>
   `;
 
-  container.querySelectorAll('.toggle-sol-btn').forEach(btn => {
+  (lab.tasks || []).forEach((_, i) => {
+    const key = `lab-${state.activeLabIndex}-t-${i}`;
+    const ed = document.getElementById(`ed-${key}`);
+    if (ed) ed.addEventListener('input', () => { labDrafts[key] = ed.value; });
+  });
+
+  container.querySelectorAll('[data-run-lab]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.solId);
-      const isHidden = target.classList.toggle('hidden');
-      btn.textContent = isHidden ? 'إظهار الحل' : 'إخفاء الحل';
+      const i = Number(btn.dataset.runLab);
+      const task = lab.tasks[i];
+      const key = `lab-${state.activeLabIndex}-t-${i}`;
+      const ed = document.getElementById(`ed-${key}`);
+      const userSql = ed ? ed.value.trim() : '';
+      labDrafts[key] = userSql;
+
+      if (!userSql) {
+        labFeedback[key] = { ok: false, msg: 'اكتب أمر SQL أولاً قبل التشغيل.' };
+        delete labLiveTables[key];
+        renderLabs();
+        return;
+      }
+
+      const isSelectTask = /^\s*SELECT\b/i.test(task.answerSql);
+      if (isSelectTask) {
+        try {
+          const userOut = runLabSelect(userSql, tablesMap);
+          const expOut = runLabSelect(task.answerSql, tablesMap);
+          labLiveTables[key] = userOut;
+
+          const normRows = (rows, ordered) => {
+            const arr = rows.map(r => r.map(v => (typeof v === 'number' ? Number(v.toFixed(2)) : v === null ? null : String(v).toLowerCase())));
+            return ordered ? JSON.stringify(arr) : JSON.stringify(arr.map(x => JSON.stringify(x)).sort());
+          };
+          const orderMatters = /\bORDER\s+BY\b/i.test(task.answerSql) && !/\bTOP\b/i.test(task.answerSql);
+          const ok = normRows(userOut.rows, orderMatters) === normRows(expOut.rows, orderMatters);
+
+          if (ok) {
+            labFeedback[key] = { ok: true, msg: 'ممتاز! ناتج استعلامك مطابق تماماً للنتيجة المطلوبة.' };
+          } else {
+            labFeedback[key] = { ok: false, msg: `تم تنفيذ الاستعلام (${userOut.rows.length} صفوف)، لكن الناتج مختلف عن المطلوب (${expOut.rows.length} صفوف). راجع الأعمدة أو الشرط وجرّب مرة أخرى.` };
+          }
+        } catch (err) {
+          delete labLiveTables[key];
+          labFeedback[key] = { ok: false, msg: err.message || 'خطأ في صيغة الاستعلام.' };
+        }
+      } else {
+        delete labLiveTables[key];
+        const normUser = normalizeLabDml(userSql);
+        const normExp = normalizeLabDml(task.answerSql);
+        if (normUser === normExp) {
+          labFeedback[key] = { ok: true, msg: 'ممتاز! أمر التعديل/الحذف/الإضافة صحيح 100%.' };
+        } else {
+          const expCmd = task.answerSql.trim().split(/\s+/)[0].toUpperCase();
+          if (!normUser.startsWith(expCmd.toLowerCase())) {
+            labFeedback[key] = { ok: false, msg: `تأكد من بدء الأمر بـ ${expCmd} حسب المطلوب في السؤال.` };
+          } else if (/\b(UPDATE|DELETE)\b/i.test(expCmd) && !/\bwhere\b/i.test(userSql)) {
+            labFeedback[key] = { ok: false, msg: `تنبيه مهم! لا تنسَ شرط WHERE في جملة ${expCmd} حتى لا تتأثر كل صفوف الجدول.` };
+          } else {
+            labFeedback[key] = { ok: false, msg: 'الأمر قريب من الصواب لكن هناك اختلاف في اسم الجدول أو العمود أو الشرط. راجع الصيغة أو اضغط «إظهار الحل» للمقارنة.' };
+          }
+        }
+      }
+      renderLabs();
+    });
+  });
+
+  container.querySelectorAll('[data-sol-lab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.solLab);
+      const key = `lab-${state.activeLabIndex}-t-${i}`;
+      labShowSol[key] = !labShowSol[key];
+      renderLabs();
     });
   });
 }

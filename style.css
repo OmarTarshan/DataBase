@@ -150,8 +150,17 @@ body {
   display: flex;
   align-items: center;
   gap: 5px;
+  flex: 1 1 auto;
   min-width: 0;
   flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 3px 2px;
+}
+
+.desktop-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-tab {
@@ -162,7 +171,7 @@ body {
   padding: 5px 9px;
   border-radius: 9px;
   font-family: inherit;
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
@@ -1222,13 +1231,13 @@ body {
   font-size: 1.1rem;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1220px) {
   .brand-title {
     display: none;
   }
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 960px) {
   .desktop-nav {
     display: none;
   }
