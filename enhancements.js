@@ -94,6 +94,14 @@
       cta: "فتح المصطلحات ←"
     },
     {
+      tab: "midterm",
+      code: "MIDTERM 2026",
+      color: "c-teal",
+      title: 'امتحان الميدتيرم (<bdi dir="ltr">Unsolved + Solved PDF</bdi>)',
+      desc: 'نسخة منسّقة من امتحان الميدتيرم (20 سؤالاً) متاحة <bdi dir="ltr">PDF</bdi> بدون حل للتدريب ومحلولة بالشرح العربي + تدريب تفاعلي.',
+      cta: "فتح امتحان الميدتيرم ←"
+    },
+    {
       tab: "exams",
       code: "EXAMS",
       color: "c-indigo",
@@ -409,22 +417,32 @@
           </div>
         </div>
 
-        ${fcFlipped ? `
-          <div class="dbfc-rate-grid">
-            <button type="button" class="btn-secondary" id="dbFcReview">تحتاج مراجعة</button>
-            <button type="button" class="btn-primary" id="dbFcKnow">أعرفها جيداً ✓</button>
-          </div>
-        ` : `
-          <div style="text-align:center;">
-            <button type="button" class="btn-primary" id="dbFcFlipBtn">اقلب البطاقة ↻</button>
-          </div>
-        `}
+        <div class="dbfc-rate-grid" id="dbFcRateGrid" style="display:${fcFlipped ? "grid" : "none"};">
+          <button type="button" class="btn-secondary" id="dbFcReview">تحتاج مراجعة</button>
+          <button type="button" class="btn-primary" id="dbFcKnow">أعرفها جيداً ✓</button>
+        </div>
+        <div id="dbFcFlipWrap" style="text-align:center;display:${fcFlipped ? "none" : "block"};">
+          <button type="button" class="btn-primary" id="dbFcFlipBtn">اقلب البطاقة ↻</button>
+        </div>
       </div>
     `;
 
-    document.getElementById("dbFcScene").addEventListener("click", () => { fcFlipped = !fcFlipped; renderDbFlashcards(); });
+    function toggleDbFlip(nextVal) {
+      fcFlipped = typeof nextVal === "boolean" ? nextVal : !fcFlipped;
+      const cardEl = container.querySelector(".dbfc-card");
+      const rateGrid = document.getElementById("dbFcRateGrid");
+      const flipWrap = document.getElementById("dbFcFlipWrap");
+      if (cardEl) cardEl.classList.toggle("flipped", fcFlipped);
+      if (rateGrid) rateGrid.style.display = fcFlipped ? "grid" : "none";
+      if (flipWrap) flipWrap.style.display = fcFlipped ? "none" : "block";
+    }
+
+    document.getElementById("dbFcScene").addEventListener("click", (e) => {
+      if (e.target.closest("[data-bm-type]")) return;
+      toggleDbFlip();
+    });
     const fb = document.getElementById("dbFcFlipBtn");
-    if (fb) fb.addEventListener("click", () => { fcFlipped = true; renderDbFlashcards(); });
+    if (fb) fb.addEventListener("click", () => toggleDbFlip(true));
     document.getElementById("dbFcPrev").addEventListener("click", () => { if (fcIdx > 0) { fcIdx--; fcFlipped = false; renderDbFlashcards(); } });
     document.getElementById("dbFcNext").addEventListener("click", () => { fcFlipped = false; if (safeIdx + 1 >= deck.length) fcDone = true; else fcIdx++; renderDbFlashcards(); });
     const kb = document.getElementById("dbFcKnow");
@@ -998,9 +1016,123 @@
     });
   }
 
+  /* ---------- 7. MIDTERM EXAM SECTION (PDFs + Interactive Practice) ---------- */
+  const MIDTERM_QS = [
+    { n: 1, q: "Which sequence correctly represents the simplified path for accessing persistent data?", opts: ["a) User -> Server -> Client App -> Database -> DBMS", "b) User -> DBMS -> Client App -> Server -> Database", "c) User -> Client App -> DBMS -> Server -> Database", "d) User -> Client App -> Server -> DBMS -> Database"], ans: 3, ar: "المستخدم يتعامل مع Client App ثم Server ثم DBMS الذي يصل بدوره إلى Database." },
+    { n: 2, q: "Which file-based problem occurs when applications are tightly coupled to physical file formats?", opts: ["a) Data isolation", "b) Program dependence", "c) Concurrent access", "d) Data inconsistency"], ans: 1, ar: "الاعتماد على البرامج (Program dependence): أي تغيير في بنية الملف الفيزيائية يتطلب تعديل كل البرامج المرتبطة به." },
+    { n: 3, q: "Which item is an example of qualitative data?", opts: ["a) Salary", "b) Age", "c) Temperature", "d) Department"], ans: 3, ar: "اسم القسم (Department) بيانات نوعية/وصفية (Qualitative)، بينما Salary و Age و Temperature بيانات رقمية كمية." },
+    { n: 4, q: "Which case illustrates data inconsistency rather than data redundancy?", opts: ["a) Conflicting values", "b) Repeated storage", "c) Isolated files", "d) Custom searches"], ans: 0, ar: "عدم الاتساق (Inconsistency) يعني تضارب القيم لنفس الحقيقة بين النسخ (Conflicting values)، وليس مجرد التكرار." },
+    { n: 5, q: "In declarative querying, what does SQL specify?", opts: ["a) Desired data", "b) Disk navigation", "c) Physical layout", "d) Storage blocks"], ans: 0, ar: "SQL لغة تصريحية تحدد «البيانات المطلوبة» (Desired data) فقط دون تحديد كيفية الوصول الفيزيائي للقرص." },
+    { n: 6, q: "In a three-tier architecture, which component sits between the client and the database server?", opts: ["a) Application server", "b) Client app", "c) Database server", "d) Distributed site"], ans: 0, ar: "خادم التطبيقات (Application server) يقع في الطبقة الوسطى بين العميل وخادم قاعدة البيانات." },
+    { n: 7, q: "Which detail is handled at the internal level of the three-schema architecture?", opts: ["a) User views", "b) Logical schema", "c) Disk pages", "d) Dean reports"], ans: 2, ar: "المستوى الداخلي (Internal level) يعالج تفاصيل التخزين الفيزيائي مثل Disk pages والفهارس." },
+    { n: 8, q: "Adding a search index without changing the conceptual schema illustrates which type of data independence?", opts: ["a) External redesign", "b) Data inconsistency", "c) Logical independence", "d) Physical independence"], ans: 3, ar: "تعديل التخزين الفيزيائي (مثل إضافة Index) دون التأثير على Conceptual Schema هو Physical data independence." },
+    { n: 9, q: "What is the primary role of a database driver?", opts: ["a) Code compiler", "b) Communication bridge", "c) Backup manager", "d) Schema designer"], ans: 1, ar: "يعمل الـ Database driver كجسر اتصال (Communication bridge) بين التطبيق ونظام إدارة قواعد البيانات." },
+    { n: 10, q: "What type of information does a dean or administrator need in a registration system?", opts: ["a) Class lists", "b) Grade entry", "c) Aggregated / historical data", "d) Student profile"], ans: 2, ar: "الإدارة العليا والعميد يحتاجون بيانات مجمّعة وتاريخية (Aggregated / historical data) لدعم القرار." },
+    { n: 11, q: "Student 101 registers for DB101 in Fall 2026. How should this occurrence be classified?", opts: ["a) Process", "b) Event", "c) Entity type", "d) Attribute"], ans: 1, ar: "تسجيل طالب محدد في مقرر محدد في فصل محدد يمثّل حدثاً زمنياً (Event)." },
+    { n: 12, q: "A student may not register twice for the same course in one semester. Which constraint does this rule express?", opts: ["a) Identifier uniqueness", "b) Historical retention", "c) Duplicate prevention", "d) Allowed values"], ans: 2, ar: "منع تسجيل الطالب مرتين في نفس المقرر بنفس الفصل هو قيد منع التكرار (Duplicate prevention)." },
+    { n: 13, q: "What makes a business rule suitable for data modeling?", opts: ["a) Testable statement", "b) Drawing convenience", "c) Implicit notation", "d) Interface detail"], ans: 0, ar: "قاعدة العمل الجيدة للنمذجة يجب أن تكون جملة واضحة قابلة للاختبار والتحقق (Testable statement)." },
+    { n: 14, q: "Before modeling the ambiguous rule \"Each course has an instructor,\" what should the designer do?", opts: ["a) Assume one", "b) Assume many", "c) Delete it", "d) Clarify rule"], ans: 3, ar: "يجب توضيح القاعدة الغامضة مع أصحاب النظام (Clarify rule) بدلاً من التخمين أو الحذف." },
+    { n: 15, q: "An Address consists of Street, City, and PostalCode. How is Address classified?", opts: ["a) Simple", "b) Derived", "c) Key", "d) Composite"], ans: 3, ar: "الصفة التي تتفرع إلى مكونات أصغر ذات معنى تُصنّف كصفة مركبة (Composite attribute)." },
+    { n: 16, q: "Which pair correctly classifies Age and StudentID?", opts: ["a) Age: Key / ID: Derived", "b) Age: Composite / ID: Simple", "c) Age: Derived / ID: Key", "d) Age: Multi-valued / ID: Derived"], ans: 2, ar: "العمر Age صفة مشتقة (Derived) من تاريخ الميلاد، بينما StudentID صفة مفتاحية (Key)." },
+    { n: 17, q: "Each active student has one university ID card, and each card belongs to one student. What is the relationship cardinality?", opts: ["a) 1:N", "b) 1..1", "c) 1:1", "d) N..1"], ans: 2, ar: "طالب واحد لكل بطاقة وبطاقة واحدة لكل طالب تعني علاقة 1:1." },
+    { n: 18, q: "An employee supervises another employee within the same Employee entity type. What type of relationship is this?", opts: ["a) Binary", "b) Ternary", "c) Recursive", "d) Many-to-many"], ans: 2, ar: "ارتباط الكيان بنفسه (Employee يشرف على Employee) يُسمّى علاقة تعاودية/ذاتية (Recursive)." },
+    { n: 19, q: "What is the main difference between a relationship and an associative entity?", opts: ["a) Entity identification", "b) Physical storage", "c) Data retrieval", "d) Association-specific data"], ans: 3, ar: "الكيان الترابطي (Associative entity) يُستخدم عندما تحمل العلاقة بيانات خاصة بالارتباط نفسه (Association-specific data)." },
+    { n: 20, q: "A student receives different grades in different courses. Where should the Grade attribute be assigned?", opts: ["a) Student", "b) Course", "c) Enrollment", "d) Department"], ans: 2, ar: "الدرجة Grade تعتمد على الطالب والمقرر معاً، لذا تنتمي إلى العلاقة/الكيان الترابطي Enrollment." }
+  ];
+
+  let mtPdfMode = "unsolved";
+  const mtAnswers = {};
+
+  function renderMidtermSection() {
+    const container = document.getElementById("midtermContainer");
+    if (!container) return;
+
+    const pdfPath = mtPdfMode === "solved"
+      ? "midterm/IT205-Midterm-2026-Solved.pdf"
+      : "midterm/IT205-Midterm-2026-Unsolved.pdf";
+
+    const answeredCount = Object.keys(mtAnswers).length;
+    const correctCount = Object.entries(mtAnswers).filter(([n, idx]) => {
+      const q = MIDTERM_QS.find(x => x.n === Number(n));
+      return q && q.ans === idx;
+    }).length;
+
+    container.innerHTML = `
+      <div class="neo-card">
+        <div class="neo-card-head">
+          <div class="neo-head-right">
+            <span class="num-badge">PDF</span>
+            <h3 class="card-title">ملفات امتحان الميدتيرم (منسّقة وجاهزة للطباعة والمذاكرة)</h3>
+          </div>
+          <span class="topic-pill" dir="ltr">2026/2027</span>
+        </div>
+        <div class="neo-card-body">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="${mtPdfMode === "unsolved" ? "btn-primary" : "btn-secondary"}" id="mtShowUnsolved">📄 عرض نسخة بدون حل (للتدريب)</button>
+              <button type="button" class="${mtPdfMode === "solved" ? "btn-primary" : "btn-secondary"}" id="mtShowSolved">✅ عرض النسخة المحلولة بالشرح</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="midterm/IT205-Midterm-2026-Unsolved.pdf" download class="btn-secondary" style="text-decoration:none;">⬇ تحميل بدون حل</a>
+              <a href="midterm/IT205-Midterm-2026-Solved.pdf" download class="btn-primary" style="text-decoration:none;">⬇ تحميل المحلول</a>
+            </div>
+          </div>
+          <div style="border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--surface-alt);">
+            <iframe src="${pdfPath}" title="IT205 Midterm PDF" style="width:100%;height:520px;border:0;display:block;"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="neo-card">
+        <div class="neo-card-head">
+          <div class="neo-head-right">
+            <span class="num-badge">20</span>
+            <h3 class="card-title">تدريب تفاعلي على أسئلة الميدتيرم</h3>
+          </div>
+          <span class="topic-pill" dir="ltr">Score: ${correctCount} / ${answeredCount || 20}</span>
+        </div>
+        <div class="neo-card-body" style="display:flex;flex-direction:column;gap:14px;">
+          ${MIDTERM_QS.map(q => {
+            const sel = mtAnswers[q.n];
+            const answered = sel !== undefined;
+            return `
+              <div style="border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;background:var(--surface-alt);">
+                <div dir="ltr" style="font-weight:800;margin-bottom:8px;text-align:left;font-family:'JetBrains Mono','Cairo',sans-serif;font-size:0.92rem;">
+                  <span style="color:var(--teal);margin-right:6px;">Q${String(q.n).padStart(2, "0")}.</span>${escapeHtml(q.q)}
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;" dir="ltr">
+                  ${q.opts.map((opt, idx) => {
+                    let style = "text-align:left;padding:8px 11px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.86rem;";
+                    if (answered) {
+                      if (idx === q.ans) style += "background:var(--green-soft);border:2px solid var(--green);color:var(--text);";
+                      else if (idx === sel) style += "background:var(--danger-soft);border:2px solid var(--danger);color:var(--text);";
+                      else style += "opacity:0.65;";
+                    }
+                    return `<button type="button" class="option-btn" style="${style}" data-mt-q="${q.n}" data-mt-opt="${idx}">${escapeHtml(opt)}</button>`;
+                  }).join("")}
+                </div>
+                ${answered ? `<div class="note-box" style="margin-top:9px;padding:8px 12px;font-size:0.88rem;"><strong>${sel === q.ans ? "✓ إجابة صحيحة — " : "✕ الإجابة الصحيحة موضّحة بالأخضر — "}</strong>${escapeHtml(q.ar)}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("mtShowUnsolved").addEventListener("click", () => { mtPdfMode = "unsolved"; renderMidtermSection(); });
+    document.getElementById("mtShowSolved").addEventListener("click", () => { mtPdfMode = "solved"; renderMidtermSection(); });
+    container.querySelectorAll("[data-mt-q]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        mtAnswers[Number(btn.dataset.mtQ)] = Number(btn.dataset.mtOpt);
+        renderMidtermSection();
+      });
+    });
+  }
+
   // Initial render
   renderOverviewCards();
   renderDbFlashcards();
   renderSqlLab();
+  renderMidtermSection();
   syncStars();
 })();
