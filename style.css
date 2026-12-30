@@ -1633,7 +1633,7 @@ code, pre, .code-body, .sql-editor {
   color: var(--teal);
 }
 
-/* Dark Mode Overrides */
+/* Dark Mode Overrides — Clean Elevation, Zero Hard Light Shadows, High Contrast */
 [data-theme="dark"] .brand-title,
 [data-theme="dark"] .nav-tab,
 [data-theme="dark"] .icon-action-btn,
@@ -1652,6 +1652,40 @@ code, pre, .code-body, .sql-editor {
   color: var(--text);
 }
 
+[data-theme="dark"] .nav-tab,
+[data-theme="dark"] .icon-action-btn,
+[data-theme="dark"] .hero-card,
+[data-theme="dark"] .neo-card,
+[data-theme="dark"] .glossary-card,
+[data-theme="dark"] .exam-setup-card,
+[data-theme="dark"] .exam-option-card,
+[data-theme="dark"] .section-overview-card,
+[data-theme="dark"] .section-overview-card:hover,
+[data-theme="dark"] .pill-btn,
+[data-theme="dark"] .sub-tab,
+[data-theme="dark"] .option-btn,
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-secondary,
+[data-theme="dark"] .btn-light,
+[data-theme="dark"] .star-btn,
+[data-theme="dark"] .num-badge,
+[data-theme="dark"] .topic-pill,
+[data-theme="dark"] .fc-face,
+[data-theme="dark"] .saved-modal-panel,
+[data-theme="dark"] .section-banner {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42) !important;
+}
+
+[data-theme="dark"] .btn-light {
+  background-color: #182931;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .btn-light:hover {
+  background-color: #203742;
+}
+
 [data-theme="dark"] .search-panel,
 [data-theme="dark"] .summary-box,
 [data-theme="dark"] .note-box,
@@ -1668,6 +1702,7 @@ code, pre, .code-body, .sql-editor {
 [data-theme="dark"] .sub-tab.active {
   background-color: var(--teal);
   color: #ffffff;
+  border-color: #2dd4bf;
 }
 
 [data-theme="dark"] .data-table td,

@@ -915,7 +915,7 @@
           </div>
           <div class="neo-card-body">
             <p class="card-summary">${escapeHtml(ch.prompt)}</p>
-            <textarea class="sql-editor" id="sql-ed-${ch.id}" spellcheck="false" placeholder="Write your SQL query here...">${escapeHtml(val)}</textarea>
+            <textarea dir="ltr" class="sql-editor" id="sql-ed-${ch.id}" spellcheck="false" placeholder="Write your SQL query here...">${escapeHtml(val)}</textarea>
             <div class="sql-lab-actions">
               <button type="button" class="btn-primary" data-run-sql="${ch.id}">تشغيل والتحقق ▶</button>
               <button type="button" class="btn-secondary" data-hint-sql="${ch.id}">💡 تلميح</button>
