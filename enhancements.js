@@ -81,7 +81,7 @@ if (typeof Promise.withResolvers !== "function") {
       code: "FLASHCARDS",
       color: "c-teal",
       title: 'بطاقات المراجعة (<bdi dir="ltr">Flashcards</bdi>)',
-      desc: '18 بطاقة مراجعة مركّزة بترتيب ثابت بدون تكرار لتثبيت قواعد <bdi dir="ltr">ERD, Mapping, DDL/DML, SELECT</bdi>.',
+      desc: '18 بطاقة مراجعة سريعة لتثبيت قواعد <bdi dir="ltr">ERD, Mapping, DDL/DML, SELECT</bdi>.',
       cta: "ابدأ البطاقات ←"
     },
     {
@@ -89,7 +89,7 @@ if (typeof Promise.withResolvers !== "function") {
       code: "SQL LAB",
       color: "c-indigo",
       title: 'تطبيق عملي — اكتب <bdi dir="ltr">SQL</bdi> بنفسك',
-      desc: 'اكتب استعلامات <bdi dir="ltr">SELECT</bdi> وأوامر <bdi dir="ltr">DDL / DML</bdi> حقيقية على جدول <bdi dir="ltr">Students</bdi> وشاهد الناتج فوراً مع تصحيح مرن.',
+      desc: 'اكتب استعلامات <bdi dir="ltr">SELECT</bdi> وأوامر <bdi dir="ltr">DDL / DML</bdi> على جدول <bdi dir="ltr">Students</bdi> وشاهد ناتجها وتحقق من حلك فوراً.',
       cta: "ابدأ التطبيق العملي ←"
     },
     {
