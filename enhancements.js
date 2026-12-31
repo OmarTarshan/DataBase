@@ -802,11 +802,10 @@ if (typeof Promise.withResolvers !== "function") {
   function computeDbPdfEffectiveScale(stage, baseWidth) {
     const cs = window.getComputedStyle(stage);
     const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-    const availW = Math.max(260, stage.clientWidth - padX - 4);
-    // Natural 100% reading width: fit screen on mobile, cap at comfortable 840px on desktop
-    const naturalW = Math.min(availW, 840);
-    const baseScale = naturalW / baseWidth;
-    return Math.min(3.0, Math.max(0.4, baseScale * quizPdfZoom));
+    const availW = Math.max(260, stage.clientWidth - padX - 8);
+    // Full Fit-to-Width is the 100% baseline on both desktop and mobile
+    const baseScale = availW / baseWidth;
+    return Math.min(3.5, Math.max(0.4, baseScale * quizPdfZoom));
   }
 
   async function renderSingleDbPdfPage(pdfDoc, pageNum, slot, effScale, seq) {
