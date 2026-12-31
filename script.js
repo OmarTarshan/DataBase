@@ -12,30 +12,36 @@ window.THEORY_DATA = [
       '<strong>هرم المعرفة (DIKW):</strong> البيانات (Data) تتحول بالسياق إلى معلومات (Information)، وبإضافة القواعد تصبح معرفة (Knowledge)، وبإضافة الخبرة تصبح حكمة (Wisdom).',
       '<strong>التخزين المؤقت مقابل الدائم:</strong> المتغيرات في الـ RAM تُفقد فور إغلاق البرنامج (Temporary)، أما قواعد البيانات فتحفظ البيانات على القرص بشكل دائم (Persistent).'
     ],
-    svg: `<svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg">
-      <rect x="15" y="45" width="140" height="80" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="85" y="78" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="middle">DATA</text>
-      <text x="85" y="102" fill="#e2e8f0" font-size="12" text-anchor="middle">70, 94.5, 85</text>
+    svg: `<svg dir="ltr" viewBox="0 0 820 160" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-di" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+        </marker>
+      </defs>
+      <rect x="16" y="34" width="158" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="95" y="68" fill="#38bdf8" font-size="15" font-weight="bold" text-anchor="middle">DATA</text>
+      <text x="95" y="98" fill="#e2e8f0" font-size="12" text-anchor="middle">70, 94.5, 85</text>
 
-      <line x1="155" y1="85" x2="205" y2="85" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="205,80 215,85 205,90" fill="#94a3b8"/>
+      <line x1="174" y1="80" x2="216" y2="80" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-di)"/>
 
-      <rect x="215" y="45" width="150" height="80" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="290" y="78" fill="#818cf8" font-size="15" font-weight="bold" text-anchor="middle">PROCESSING</text>
-      <text x="290" y="102" fill="#e2e8f0" font-size="12" text-anchor="middle">Sort / Calculate / Context</text>
+      <rect x="220" y="34" width="206" height="92" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="323" y="65" fill="#818cf8" font-size="15" font-weight="bold" text-anchor="middle">PROCESSING</text>
+      <text x="323" y="90" fill="#e2e8f0" font-size="11.5" text-anchor="middle">
+        <tspan x="323" dy="0">Sort / Calculate</tspan>
+        <tspan x="323" dy="17">&amp; Context</tspan>
+      </text>
 
-      <line x1="365" y1="85" x2="415" y2="85" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="415,80 425,85 415,90" fill="#94a3b8"/>
+      <line x1="426" y1="80" x2="468" y2="80" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-di)"/>
 
-      <rect x="425" y="45" width="160" height="80" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
-      <text x="505" y="78" fill="#22c55e" font-size="15" font-weight="bold" text-anchor="middle">INFORMATION</text>
-      <text x="505" y="102" fill="#e2e8f0" font-size="12" text-anchor="middle">Avg Grade: 83.2%</text>
+      <rect x="472" y="34" width="178" height="92" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+      <text x="561" y="68" fill="#22c55e" font-size="15" font-weight="bold" text-anchor="middle">INFORMATION</text>
+      <text x="561" y="98" fill="#e2e8f0" font-size="12" text-anchor="middle">Avg Grade: 83.2%</text>
 
-      <line x1="585" y1="85" x2="615" y2="85" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="615,80 625,85 615,90" fill="#94a3b8"/>
+      <line x1="650" y1="80" x2="690" y2="80" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-di)"/>
 
-      <rect x="625" y="45" width="65" height="80" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <text x="657" y="90" fill="#f59e0b" font-size="13" font-weight="bold" text-anchor="middle">Action</text>
+      <rect x="694" y="34" width="110" height="92" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="749" y="68" fill="#f59e0b" font-size="14" font-weight="bold" text-anchor="middle">ACTION</text>
+      <text x="749" y="98" fill="#e2e8f0" font-size="11.5" text-anchor="middle">Decision</text>
     </svg>`,
     comparisonTable: {
       title: 'مقارنة بين البيانات (Data) والمعلومات (Information)',
@@ -100,31 +106,49 @@ window.THEORY_DATA = [
       '<strong>الاستقلالية المنطقية (Logical Data Independence):</strong> القدرة على تعديل المستوى المفاهيمي (مثل إضافة عمود أو جدول جديد) دون كسر واجهات المستخدمين (External Views).',
       '<strong>الفرق بين Schema و Instance:</strong> الـ Schema هي الهيكل المنطقي الثابت نسبياً للقاعدة، أما الـ Instance فهي لقطة من البيانات الفعلية المخزنة في لحظة زمنية معينة.'
     ],
-    svg: `<svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
-      <rect x="40" y="15" width="170" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="125" y="43" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">External View 1</text>
+    svg: `<svg dir="ltr" viewBox="0 0 780 310" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-ts" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+        </marker>
+      </defs>
 
-      <rect x="255" y="15" width="170" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="340" y="43" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">External View 2</text>
+      <!-- External Level -->
+      <rect x="20" y="18" width="164" height="52" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="102" y="49" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">External View 1</text>
 
-      <rect x="470" y="15" width="170" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="555" y="43" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">External View N</text>
+      <rect x="208" y="18" width="164" height="52" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="290" y="49" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">External View 2</text>
 
-      <line x1="125" y1="61" x2="260" y2="98" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4"/>
-      <line x1="340" y1="61" x2="340" y2="98" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4"/>
-      <line x1="555" y1="61" x2="420" y2="98" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="580" y="86" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">Logical Independence</text>
+      <rect x="396" y="18" width="164" height="52" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="478" y="49" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">External View N</text>
 
-      <rect x="110" y="98" width="460" height="52" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="340" y="122" fill="#818cf8" font-size="15" font-weight="bold" text-anchor="middle">Conceptual Level (Logical Schema)</text>
-      <text x="340" y="140" fill="#cbd5e1" font-size="11" text-anchor="middle">Tables, Attributes, Relationships, Constraints</text>
+      <!-- Orthogonal Bus to Conceptual -->
+      <path d="M 102 70 L 102 96 L 478 96 L 478 70" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <line x1="290" y1="70" x2="290" y2="122" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-ts)"/>
 
-      <line x1="340" y1="150" x2="340" y2="188" stroke="#94a3b8" stroke-width="2"/>
-      <text x="580" y="174" fill="#22c55e" font-size="11" font-weight="bold" text-anchor="middle">Physical Independence</text>
+      <!-- Logical Independence Callout -->
+      <line x1="478" y1="96" x2="584" y2="96" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <rect x="586" y="79" width="176" height="34" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="674" y="100" fill="#fbbf24" font-size="11.5" font-weight="bold" text-anchor="middle">Logical Independence</text>
 
-      <rect x="110" y="188" width="460" height="52" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
-      <text x="340" y="212" fill="#22c55e" font-size="15" font-weight="bold" text-anchor="middle">Internal Level (Physical Storage)</text>
-      <text x="340" y="230" fill="#cbd5e1" font-size="11" text-anchor="middle">Files, Disk Blocks, Indexes, Access Paths</text>
+      <!-- Conceptual Level -->
+      <rect x="56" y="126" width="468" height="60" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="290" y="152" fill="#818cf8" font-size="15" font-weight="bold" text-anchor="middle">Conceptual Level (Logical Schema)</text>
+      <text x="290" y="173" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Tables, Attributes, Relationships, Constraints</text>
+
+      <!-- Connector to Internal -->
+      <line x1="290" y1="186" x2="290" y2="224" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-ts)"/>
+
+      <!-- Physical Independence Callout -->
+      <line x1="290" y1="206" x2="584" y2="206" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <rect x="586" y="189" width="176" height="34" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
+      <text x="674" y="210" fill="#4ade80" font-size="11.5" font-weight="bold" text-anchor="middle">Physical Independence</text>
+
+      <!-- Internal Level -->
+      <rect x="56" y="228" width="468" height="60" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+      <text x="290" y="254" fill="#22c55e" font-size="15" font-weight="bold" text-anchor="middle">Internal Level (Physical Storage)</text>
+      <text x="290" y="275" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Files, Disk Blocks, Indexes, Access Paths</text>
     </svg>`
   },
   {
@@ -157,43 +181,53 @@ window.THEORY_DATA = [
       '<strong>الصفة المشتقة (Derived) والمخزنة (Stored):</strong> المشتقة تُحسب من صفة أخرى ولا تُخزن عادةً (مثل Age يُحسب من Birthdate) وتُرسم بشكل بيضاوي متقطع، أما Birthdate فهي Stored.',
       '<strong>صفة المفتاح (Key Attribute):</strong> تميز كل سجل بشكل فريد ويُوضع تحت اسمها خط متصل (مثل StudentID).'
     ],
-    svg: `<svg viewBox="0 0 720 265" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="20" width="145" height="48" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="92" y="49" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Strong Entity</text>
+    svg: `<svg dir="ltr" viewBox="0 0 780 310" xmlns="http://www.w3.org/2000/svg">
+      <!-- Row 1: Entities & Relationships -->
+      <rect x="24" y="28" width="160" height="50" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="104" y="58" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Strong Entity</text>
 
-      <rect x="195" y="18" width="150" height="52" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="201" y="24" width="138" height="40" rx="2" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="270" y="49" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Weak Entity</text>
+      <rect x="214" y="25" width="162" height="56" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="220" y="31" width="150" height="44" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="295" y="58" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Weak Entity</text>
 
-      <polygon points="445,14 520,44 445,74 370,44" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <text x="445" y="49" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">Relationship</text>
+      <polygon points="485,18 566,53 485,88 404,53" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="485" y="57" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">Relationship</text>
 
-      <polygon points="620,12 700,44 620,76 540,44" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <polygon points="620,20 686,44 620,68 554,44" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
-      <text x="620" y="48" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">Identifying</text>
+      <polygon points="675,15 760,53 675,91 590,53" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <polygon points="675,23 746,53 675,83 604,53" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="675" y="57" fill="#fbbf24" font-size="11.5" font-weight="bold" text-anchor="middle">Identifying</text>
 
-      <ellipse cx="92" cy="140" rx="68" ry="26" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="92" y="145" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Simple Attr</text>
+      <!-- Row 2: Attributes -->
+      <ellipse cx="104" cy="154" rx="76" ry="27" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="104" y="159" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Simple Attr</text>
 
-      <ellipse cx="270" cy="140" rx="70" ry="26" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
-      <text x="270" y="144" fill="#22c55e" font-size="12" font-weight="bold" text-decoration="underline" text-anchor="middle">Key Attribute</text>
+      <ellipse cx="295" cy="154" rx="78" ry="27" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+      <text x="295" y="158" fill="#4ade80" font-size="12" font-weight="bold" text-decoration="underline" text-anchor="middle">Key Attribute</text>
 
-      <ellipse cx="445" cy="140" rx="74" ry="28" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <ellipse cx="445" cy="140" rx="66" ry="21" fill="none" stroke="#818cf8" stroke-width="1.5"/>
-      <text x="445" y="144" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Multi-Valued</text>
+      <ellipse cx="485" cy="154" rx="79" ry="29" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <ellipse cx="485" cy="154" rx="71" ry="22" fill="none" stroke="#818cf8" stroke-width="1.5"/>
+      <text x="485" y="158" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Multi-Valued</text>
 
-      <ellipse cx="620" cy="140" rx="70" ry="26" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,4"/>
-      <text x="620" y="144" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">Derived (Age)</text>
+      <ellipse cx="675" cy="154" rx="78" ry="27" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,4"/>
+      <text x="675" y="158" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">Derived (Age)</text>
 
-      <ellipse cx="360" cy="218" rx="62" ry="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="360" y="223" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Address</text>
-      <line x1="298" y1="218" x2="230" y2="218" stroke="#94a3b8" stroke-width="1.5"/>
-      <ellipse cx="185" cy="218" rx="45" ry="18" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
-      <text x="185" y="222" fill="#cbd5e1" font-size="11" text-anchor="middle">Street</text>
-      <line x1="422" y1="218" x2="490" y2="218" stroke="#94a3b8" stroke-width="1.5"/>
-      <ellipse cx="535" cy="218" rx="45" ry="18" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
-      <text x="535" y="222" fill="#cbd5e1" font-size="11" text-anchor="middle">City</text>
-      <text x="360" y="255" fill="#94a3b8" font-size="11" text-anchor="middle">Composite Attribute (يتفرع لصفات بسيطة)</text>
+      <!-- Row 3: Composite Attribute -->
+      <line x1="60" y1="202" x2="720" y2="202" stroke="#334155" stroke-width="1.2" stroke-dasharray="4,4"/>
+
+      <ellipse cx="206" cy="246" rx="52" ry="21" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+      <text x="206" y="250" fill="#e2e8f0" font-size="11.5" font-weight="bold" text-anchor="middle">Street</text>
+
+      <line x1="258" y1="246" x2="322" y2="246" stroke="#94a3b8" stroke-width="1.8"/>
+
+      <ellipse cx="390" cy="246" rx="68" ry="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="390" y="251" fill="#f8fafc" font-size="12.5" font-weight="bold" text-anchor="middle">Address</text>
+
+      <line x1="458" y1="246" x2="522" y2="246" stroke="#94a3b8" stroke-width="1.8"/>
+
+      <ellipse cx="574" cy="246" rx="52" ry="21" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+      <text x="574" y="250" fill="#e2e8f0" font-size="11.5" font-weight="bold" text-anchor="middle">City</text>
+
+      <text x="390" y="294" fill="#94a3b8" font-size="11.5" font-weight="bold" text-anchor="middle">Composite Attribute (Decomposes into Simple Sub-Attributes)</text>
     </svg>`
   },
   {
@@ -209,37 +243,56 @@ window.THEORY_DATA = [
       '<strong>علاقة N-ary:</strong> تربط بين أكثر من كيانين ($N > 2$) في علاقة واحدة.',
       '<strong>الصفة الوصفية للعلاقة (Descriptive Attribute):</strong> صفة لا تنتمي لأي كيان بمفرده بل تخص العلاقة بينهما (مثل الدرجة Grade أو تاريخ التسجيل في علاقة الطالب بالمقرر).'
     ],
-    svg: `<svg viewBox="0 0 700 185" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="55" width="110" height="44" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="75" y="82" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Employee</text>
-      <polygon points="75,120 120,145 75,170 30,145" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <text x="75" y="149" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">Manages</text>
-      <path d="M 45 99 L 45 145 L 30 145" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
-      <path d="M 105 99 L 105 145 L 120 145" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
-      <text x="75" y="30" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Unary (Recursive)</text>
+    svg: `<svg dir="ltr" viewBox="0 0 780 230" xmlns="http://www.w3.org/2000/svg">
+      <!-- Panel 1: Unary (Recursive) -->
+      <text x="118" y="26" fill="#38bdf8" font-size="12.5" font-weight="bold" text-anchor="middle">Unary (Recursive)</text>
+      <rect x="58" y="48" width="120" height="44" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="118" y="75" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">Employee</text>
 
-      <text x="335" y="30" fill="#818cf8" font-size="12" font-weight="bold" text-anchor="middle">Binary Relationship</text>
-      <rect x="195" y="65" width="95" height="42" rx="5" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="242" y="91" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Student</text>
-      <line x1="290" y1="86" x2="310" y2="86" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="340,62 370,86 340,110 310,86" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <text x="340" y="90" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">Takes</text>
-      <line x1="370" y1="86" x2="390" y2="86" stroke="#94a3b8" stroke-width="2"/>
-      <rect x="390" y="65" width="95" height="42" rx="5" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="437" y="91" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Course</text>
+      <!-- Outer perimeter routes strictly outside both rect and diamond -->
+      <path d="M 58 70 L 28 70 L 28 160 L 64 160" fill="none" stroke="#94a3b8" stroke-width="2"/>
+      <path d="M 178 70 L 208 70 L 208 160 L 172 160" fill="none" stroke="#94a3b8" stroke-width="2"/>
 
-      <text x="600" y="30" fill="#22c55e" font-size="12" font-weight="bold" text-anchor="middle">Ternary (3-way)</text>
-      <rect x="520" y="50" width="75" height="32" rx="4" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
-      <text x="557" y="70" fill="#f8fafc" font-size="11" text-anchor="middle">Supplier</text>
-      <rect x="615" y="50" width="75" height="32" rx="4" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
-      <text x="652" y="70" fill="#f8fafc" font-size="11" text-anchor="middle">Part</text>
-      <polygon points="605,98 640,118 605,138 570,118" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
-      <text x="605" y="122" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">Supply</text>
-      <rect x="567" y="150" width="76" height="30" rx="4" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
-      <text x="605" y="169" fill="#f8fafc" font-size="11" text-anchor="middle">Project</text>
-      <line x1="557" y1="82" x2="585" y2="108" stroke="#94a3b8" stroke-width="1.5"/>
-      <line x1="652" y1="82" x2="625" y2="108" stroke="#94a3b8" stroke-width="1.5"/>
-      <line x1="605" y1="138" x2="605" y2="150" stroke="#94a3b8" stroke-width="1.5"/>
+      <polygon points="118,128 172,160 118,192 64,160" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="118" y="164" fill="#fbbf24" font-size="11.5" font-weight="bold" text-anchor="middle">Manages</text>
+
+      <!-- Divider 1 -->
+      <line x1="234" y1="18" x2="234" y2="212" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+      <!-- Panel 2: Binary Relationship -->
+      <text x="380" y="26" fill="#818cf8" font-size="12.5" font-weight="bold" text-anchor="middle">Binary Relationship</text>
+      <rect x="248" y="96" width="84" height="44" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="290" y="123" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Student</text>
+
+      <line x1="332" y1="118" x2="346" y2="118" stroke="#94a3b8" stroke-width="2"/>
+      <polygon points="380,90 414,118 380,146 346,118" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="380" y="122" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Takes</text>
+      <line x1="414" y1="118" x2="428" y2="118" stroke="#94a3b8" stroke-width="2"/>
+
+      <rect x="428" y="96" width="84" height="44" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="470" y="123" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Course</text>
+
+      <!-- Divider 2 -->
+      <line x1="526" y1="18" x2="526" y2="212" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+      <!-- Panel 3: Ternary (3-way) -->
+      <text x="652" y="26" fill="#22c55e" font-size="12.5" font-weight="bold" text-anchor="middle">Ternary (3-way)</text>
+      <rect x="544" y="46" width="94" height="36" rx="5" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
+      <text x="591" y="69" fill="#f8fafc" font-size="11.5" font-weight="bold" text-anchor="middle">Supplier</text>
+
+      <rect x="666" y="46" width="94" height="36" rx="5" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
+      <text x="713" y="69" fill="#f8fafc" font-size="11.5" font-weight="bold" text-anchor="middle">Part</text>
+
+      <path d="M 591 82 L 591 128 L 604 128" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+      <path d="M 713 82 L 713 128 L 700 128" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+
+      <polygon points="652,100 700,128 652,156 604,128" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="652" y="132" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Supply</text>
+
+      <line x1="652" y1="156" x2="652" y2="178" stroke="#94a3b8" stroke-width="1.8"/>
+
+      <rect x="602" y="178" width="100" height="36" rx="5" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
+      <text x="652" y="201" fill="#f8fafc" font-size="11.5" font-weight="bold" text-anchor="middle">Project</text>
     </svg>`
   },
   {
@@ -297,22 +350,27 @@ window.MAPPING_DATA = [
       '<strong>إضافة المفتاح الأجنبي للكيان الضعيف:</strong> نضيف الـ Primary Key الخاص بالكيان القوي (Owner Entity) كـ <strong>Foreign Key</strong> داخل جدول الكيان الضعيف.',
       '<strong>المفتاح الأساسي للكيان الضعيف:</strong> يكون <strong>Composite Primary Key</strong> مكوناً من (الـ FK القادم من الكيان القوي + الـ Partial Key الخاص بالكيان الضعيف).'
     ],
-    svg: `<svg viewBox="0 0 700 165" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="25" width="260" height="115" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="150" y="50" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">Employee (Strong Entity)</text>
-      <line x1="20" y1="62" x2="280" y2="62" stroke="#334155" stroke-width="1.5"/>
-      <text x="40" y="88" fill="#22c55e" font-size="13" font-weight="bold" text-decoration="underline">EmpID (PK)</text>
-      <text x="40" y="114" fill="#e2e8f0" font-size="13">EmpName, Salary</text>
+    svg: `<svg dir="ltr" viewBox="0 0 780 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-me" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+        </marker>
+      </defs>
 
-      <line x1="280" y1="82" x2="380" y2="82" stroke="#f59e0b" stroke-width="2"/>
-      <polygon points="380,77 390,82 380,87" fill="#f59e0b"/>
-      <text x="335" y="72" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">FK + Partial Key</text>
+      <rect x="18" y="22" width="290" height="136" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="163" y="48" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">Employee (Strong Entity)</text>
+      <line x1="18" y1="62" x2="308" y2="62" stroke="#334155" stroke-width="1.5"/>
+      <text x="38" y="94" fill="#4ade80" font-size="13" font-weight="bold" text-decoration="underline" text-anchor="start">EmpID (PK)</text>
+      <text x="38" y="126" fill="#e2e8f0" font-size="13" text-anchor="start">EmpName, Salary</text>
 
-      <rect x="390" y="25" width="290" height="115" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="535" y="50" fill="#818cf8" font-size="14" font-weight="bold" text-anchor="middle">Dependent (Weak Entity)</text>
-      <line x1="390" y1="62" x2="680" y2="62" stroke="#334155" stroke-width="1.5"/>
-      <text x="410" y="88" fill="#22c55e" font-size="13" font-weight="bold" text-decoration="underline">EmpID (PK, FK) + DepName (PK)</text>
-      <text x="410" y="114" fill="#e2e8f0" font-size="13">BirthDate, Relation</text>
+      <line x1="308" y1="90" x2="424" y2="90" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-me)"/>
+      <text x="368" y="76" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">FK + Partial Key</text>
+
+      <rect x="428" y="22" width="334" height="136" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="595" y="48" fill="#818cf8" font-size="14" font-weight="bold" text-anchor="middle">Dependent (Weak Entity)</text>
+      <line x1="428" y1="62" x2="762" y2="62" stroke="#334155" stroke-width="1.5"/>
+      <text x="448" y="94" fill="#4ade80" font-size="12.5" font-weight="bold" text-decoration="underline" text-anchor="start">EmpID (PK, FK) + DepName (PK)</text>
+      <text x="448" y="126" fill="#e2e8f0" font-size="13" text-anchor="start">BirthDate, Relation</text>
     </svg>`,
     codeLabel: 'Database Schema',
     sqlCode: `CUSTOMER (CustomerID [PK], Name, Email)
@@ -332,23 +390,28 @@ DEPENDENT (EmpID [PK, FK -> EMPLOYEE], DepName [PK], Relation)`
       '<strong>الصفة المشتقة (Derived Attribute):</strong> في أغلب الحالات <strong>لا تُخزن</strong> في قاعدة البيانات (مثل العمر Age الذي يُحسب من تاريخ الميلاد) لتجنب تضارب البيانات.',
       '<strong>الصفة المعقدة (Complex Attribute):</strong> هي صفة مركبة ومتعددة القيم معاً؛ تُعامل كـ Multi-Valued (جدول منفصل) وتُضاف مكوناتها البسيطة كأعمدة داخل هذا الجدول مع الـ FK.'
     ],
-    svg: `<svg viewBox="0 0 700 155" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="20" width="290" height="115" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="165" y="45" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">STUDENT (Composite Address)</text>
-      <line x1="20" y1="57" x2="310" y2="57" stroke="#334155" stroke-width="1.5"/>
-      <text x="35" y="83" fill="#22c55e" font-size="12" font-weight="bold" text-decoration="underline">SID (PK)</text>
-      <text x="35" y="106" fill="#e2e8f0" font-size="12">Name, Street, City, Zip</text>
-      <text x="35" y="125" fill="#94a3b8" font-size="11">(بدون عمود Address أو Age المشتق)</text>
+    svg: `<svg dir="ltr" viewBox="0 0 780 185" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+        </marker>
+      </defs>
 
-      <line x1="310" y1="78" x2="385" y2="78" stroke="#f59e0b" stroke-width="2"/>
-      <polygon points="385,73 395,78 385,83" fill="#f59e0b"/>
-      <text x="350" y="67" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">Multi-Valued</text>
+      <rect x="18" y="20" width="318" height="145" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="177" y="46" fill="#38bdf8" font-size="13.5" font-weight="bold" text-anchor="middle">STUDENT (Composite Address)</text>
+      <line x1="18" y1="60" x2="336" y2="60" stroke="#334155" stroke-width="1.5"/>
+      <text x="36" y="88" fill="#4ade80" font-size="12.5" font-weight="bold" text-decoration="underline" text-anchor="start">SID (PK)</text>
+      <text x="36" y="116" fill="#e2e8f0" font-size="12.5" text-anchor="start">Name, Street, City, Zip</text>
+      <text x="36" y="144" fill="#94a3b8" font-size="11" text-anchor="start">(No Address or Derived Age column)</text>
 
-      <rect x="395" y="20" width="285" height="115" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="537" y="45" fill="#818cf8" font-size="13" font-weight="bold" text-anchor="middle">STUDENT_PHONE (New Table)</text>
-      <line x1="395" y1="57" x2="680" y2="57" stroke="#334155" stroke-width="1.5"/>
-      <text x="415" y="85" fill="#22c55e" font-size="12" font-weight="bold" text-decoration="underline">SID (PK, FK -> STUDENT)</text>
-      <text x="415" y="110" fill="#22c55e" font-size="12" font-weight="bold" text-decoration="underline">PhoneNo (PK)</text>
+      <line x1="336" y1="92" x2="432" y2="92" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-ma)"/>
+      <text x="386" y="78" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Multi-Valued</text>
+
+      <rect x="436" y="20" width="326" height="145" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="599" y="46" fill="#818cf8" font-size="13.5" font-weight="bold" text-anchor="middle">STUDENT_PHONE (New Table)</text>
+      <line x1="436" y1="60" x2="762" y2="60" stroke="#334155" stroke-width="1.5"/>
+      <text x="454" y="92" fill="#4ade80" font-size="12.5" font-weight="bold" text-decoration="underline" text-anchor="start">SID (PK, FK -&gt; STUDENT)</text>
+      <text x="454" y="124" fill="#4ade80" font-size="12.5" font-weight="bold" text-decoration="underline" text-anchor="start">PhoneNo (PK)</text>
     </svg>`,
     codeLabel: 'Database Schema',
     sqlCode: `CUSTOMER (CID [PK], Name, Street, City, PostalCode)
@@ -385,31 +448,50 @@ CUSTOMER_PHONE (CID [PK, FK -> CUSTOMER], Phone [PK])`
       '<strong>الحالة 1 — طرف الـ N إجباري (N-Side Mandatory):</strong> ننشئ <strong>جدولين</strong> للكيانين، ونضيف الـ Primary Key الخاص بطرف الـ 1 كـ <strong>Foreign Key داخل جدول طرف الـ N</strong>، كما نضيف أي صفات وصفية للعلاقة في جدول طرف الـ N.',
       '<strong>الحالة 2 — طرف الـ N اختياري (N-Side Optional):</strong> ننشئ <strong>3 جداول</strong> (جدول لكل كيان + جدول ثالث للعلاقة يضم مفتاحي الكيانين) لتجنب كثرة القيم الفارغة (NULL) في جدول الـ N.'
     ],
-    svg: `<svg viewBox="0 0 700 175" xmlns="http://www.w3.org/2000/svg">
-      <text x="170" y="24" fill="#22c55e" font-size="13" font-weight="bold" text-anchor="middle">N-Side Mandatory (2 Tables)</text>
-      <rect x="20" y="38" width="135" height="55" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="87" y="60" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Department (1)</text>
-      <text x="87" y="80" fill="#e2e8f0" font-size="11" text-anchor="middle">DID [PK], Dname</text>
+    svg: `<svg dir="ltr" viewBox="0 0 780 230" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-1n-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+        </marker>
+        <marker id="arr-1n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+        </marker>
+      </defs>
 
-      <line x1="155" y1="65" x2="185" y2="65" stroke="#22c55e" stroke-width="2"/>
-      <polygon points="185,60 195,65 185,70" fill="#22c55e"/>
+      <!-- Left Half: N-Side Mandatory (2 Tables) -->
+      <text x="194" y="26" fill="#4ade80" font-size="13.5" font-weight="bold" text-anchor="middle">N-Side Mandatory (2 Tables)</text>
 
-      <rect x="195" y="38" width="145" height="55" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
-      <text x="267" y="60" fill="#22c55e" font-size="12" font-weight="bold" text-anchor="middle">Employee (N)</text>
-      <text x="267" y="80" fill="#e2e8f0" font-size="11" text-anchor="middle">EID [PK], Ename, DID_FK</text>
+      <rect x="44" y="44" width="300" height="58" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="194" y="68" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Department (1-Side)</text>
+      <text x="194" y="90" fill="#e2e8f0" font-size="12" text-anchor="middle">DID [PK], Dname</text>
 
-      <line x1="355" y1="20" x2="355" y2="160" stroke="#334155" stroke-width="1.5" stroke-dasharray="4"/>
+      <line x1="194" y1="102" x2="194" y2="144" stroke="#22c55e" stroke-width="2" marker-end="url(#arr-1n-g)"/>
+      <text x="206" y="128" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="start">PK copied as FK</text>
 
-      <text x="530" y="24" fill="#f59e0b" font-size="13" font-weight="bold" text-anchor="middle">N-Side Optional (3 Tables)</text>
-      <rect x="375" y="38" width="140" height="45" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
-      <text x="445" y="65" fill="#e2e8f0" font-size="11" text-anchor="middle">Project (PID [PK], Pname)</text>
+      <rect x="44" y="148" width="300" height="62" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+      <text x="194" y="172" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">Employee (N-Side)</text>
+      <text x="194" y="196" fill="#e2e8f0" font-size="12" text-anchor="middle">EID [PK], Ename, DID [FK]</text>
 
-      <rect x="535" y="38" width="145" height="45" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
-      <text x="607" y="65" fill="#e2e8f0" font-size="11" text-anchor="middle">Employee (EID [PK], Ename)</text>
+      <!-- Vertical Divider -->
+      <line x1="390" y1="16" x2="390" y2="216" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4"/>
 
-      <rect x="430" y="105" width="200" height="46" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <text x="530" y="125" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">Proj_Emp (3rd Table)</text>
-      <text x="530" y="142" fill="#e2e8f0" font-size="11" text-anchor="middle">EID [PK, FK], PID_FK</text>
+      <!-- Right Half: N-Side Optional (3 Tables) -->
+      <text x="586" y="26" fill="#fbbf24" font-size="13.5" font-weight="bold" text-anchor="middle">N-Side Optional (3 Tables)</text>
+
+      <rect x="408" y="44" width="168" height="58" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="492" y="68" fill="#38bdf8" font-size="12.5" font-weight="bold" text-anchor="middle">Project</text>
+      <text x="492" y="90" fill="#e2e8f0" font-size="11.5" text-anchor="middle">PID [PK], Pname</text>
+
+      <rect x="596" y="44" width="168" height="58" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="680" y="68" fill="#38bdf8" font-size="12.5" font-weight="bold" text-anchor="middle">Employee</text>
+      <text x="680" y="90" fill="#e2e8f0" font-size="11.5" text-anchor="middle">EID [PK], Ename</text>
+
+      <path d="M 492 102 L 492 124 L 542 124 L 542 144" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-1n-a)"/>
+      <path d="M 680 102 L 680 124 L 630 124 L 630 144" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-1n-a)"/>
+
+      <rect x="436" y="148" width="300" height="62" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="586" y="172" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">Proj_Emp (3rd Table)</text>
+      <text x="586" y="196" fill="#e2e8f0" font-size="12" text-anchor="middle">EID [PK, FK], PID [FK]</text>
     </svg>`,
     codeLabel: 'Database Schema',
     sqlCode: `Department (DID [PK], Dname)
@@ -431,25 +513,30 @@ Proj_Emp (EID [PK, FK -> Employee], PID [FK -> Project])`
       'نضيف الـ Primary Keys للكيانين كـ <strong>Foreign Keys</strong> داخل الجدول الثالث، ويشكلان معاً <strong>Composite Primary Key</strong>.',
       'أي صفات وصفية على العلاقة (مثل الدرجة Grade أو عدد الساعات Hours) تُضاف كأعمدة في هذا الجدول الثالث.'
     ],
-    svg: `<svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg">
-      <rect x="20" y="30" width="180" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="110" y="55" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Student</text>
-      <text x="110" y="80" fill="#e2e8f0" font-size="12" text-anchor="middle">SID [PK], Sname</text>
+    svg: `<svg dir="ltr" viewBox="0 0 780 150" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+        </marker>
+      </defs>
 
-      <line x1="200" y1="65" x2="245" y2="65" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="245,60 255,65 245,70" fill="#94a3b8"/>
+      <rect x="18" y="32" width="190" height="86" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="113" y="62" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">Student</text>
+      <text x="113" y="92" fill="#e2e8f0" font-size="12.5" text-anchor="middle">SID [PK], Sname</text>
 
-      <rect x="255" y="25" width="190" height="80" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <text x="350" y="50" fill="#f59e0b" font-size="13" font-weight="bold" text-anchor="middle">Stud_Course</text>
-      <text x="350" y="74" fill="#22c55e" font-size="11" font-weight="bold" text-anchor="middle">SID [PK, FK], CID [PK, FK]</text>
-      <text x="350" y="93" fill="#e2e8f0" font-size="11" text-anchor="middle">Grade</text>
+      <line x1="208" y1="75" x2="256" y2="75" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-mn)"/>
 
-      <line x1="500" y1="65" x2="455" y2="65" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="455,60 445,65 455,70" fill="#94a3b8"/>
+      <rect x="260" y="20" width="260" height="110" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="390" y="48" fill="#fbbf24" font-size="14" font-weight="bold" text-anchor="middle">Stud_Course (Bridge)</text>
+      <line x1="260" y1="60" x2="520" y2="60" stroke="#334155" stroke-width="1.5"/>
+      <text x="390" y="86" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">SID [PK, FK], CID [PK, FK]</text>
+      <text x="390" y="110" fill="#e2e8f0" font-size="12" text-anchor="middle">Grade</text>
 
-      <rect x="500" y="30" width="180" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="590" y="55" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Course</text>
-      <text x="590" y="80" fill="#e2e8f0" font-size="12" text-anchor="middle">CID [PK], Cname</text>
+      <line x1="572" y1="75" x2="524" y2="75" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-mn)"/>
+
+      <rect x="572" y="32" width="190" height="86" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="667" y="62" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">Course</text>
+      <text x="667" y="92" fill="#e2e8f0" font-size="12.5" text-anchor="middle">CID [PK], Cname</text>
     </svg>`,
     codeLabel: 'Database Schema',
     sqlCode: `Student (SID [PK], Sname)
@@ -751,45 +838,46 @@ window.SELECT_DATA = [
       '<strong>ترتيب التنفيذ الفعلي (Logical Order):</strong> يبدأ دائماً بـ <strong>1. FROM</strong> ثم <strong>2. WHERE</strong> ثم <strong>3. GROUP BY</strong> ثم <strong>4. HAVING</strong> ثم <strong>5. SELECT</strong> وأخيراً <strong>6. ORDER BY</strong>.',
       '<strong>نتيجة مهمة جداً:</strong> لا يمكنك استخدام Column Alias معرّف في <code>SELECT</code> داخل <code>WHERE</code> لأن <code>WHERE</code> تُنفذ قبل <code>SELECT</code>؛ لكن يمكنك استخدامه داخل <code>ORDER BY</code> لأن <code>ORDER BY</code> تُنفذ بعد <code>SELECT</code>.'
     ],
-    svg: `<svg viewBox="0 0 720 115" xmlns="http://www.w3.org/2000/svg">
-      <rect x="10" y="30" width="95" height="52" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="57" y="51" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Step 1</text>
-      <text x="57" y="70" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">FROM</text>
+    svg: `<svg dir="ltr" viewBox="0 0 840 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-lo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+        </marker>
+      </defs>
 
-      <line x1="105" y1="56" x2="125" y2="56" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="125,52 132,56 125,60" fill="#94a3b8"/>
+      <rect x="16" y="28" width="108" height="64" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="70" y="52" fill="#38bdf8" font-size="11.5" font-weight="bold" text-anchor="middle">Step 1</text>
+      <text x="70" y="76" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">FROM</text>
 
-      <rect x="132" y="30" width="95" height="52" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-      <text x="179" y="51" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Step 2</text>
-      <text x="179" y="70" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">WHERE</text>
+      <line x1="124" y1="60" x2="152" y2="60" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-lo)"/>
 
-      <line x1="227" y1="56" x2="247" y2="56" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="247,52 254,56 247,60" fill="#94a3b8"/>
+      <rect x="156" y="28" width="108" height="64" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="210" y="52" fill="#38bdf8" font-size="11.5" font-weight="bold" text-anchor="middle">Step 2</text>
+      <text x="210" y="76" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">WHERE</text>
 
-      <rect x="254" y="30" width="102" height="52" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="305" y="51" fill="#818cf8" font-size="11" font-weight="bold" text-anchor="middle">Step 3</text>
-      <text x="305" y="70" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">GROUP BY</text>
+      <line x1="264" y1="60" x2="292" y2="60" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-lo)"/>
 
-      <line x1="356" y1="56" x2="376" y2="56" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="376,52 383,56 376,60" fill="#94a3b8"/>
+      <rect x="296" y="28" width="108" height="64" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="350" y="52" fill="#818cf8" font-size="11.5" font-weight="bold" text-anchor="middle">Step 3</text>
+      <text x="350" y="76" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">GROUP BY</text>
 
-      <rect x="383" y="30" width="95" height="52" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
-      <text x="430" y="51" fill="#818cf8" font-size="11" font-weight="bold" text-anchor="middle">Step 4</text>
-      <text x="430" y="70" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">HAVING</text>
+      <line x1="404" y1="60" x2="432" y2="60" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-lo)"/>
 
-      <line x1="478" y1="56" x2="498" y2="56" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="498,52 505,56 498,60" fill="#94a3b8"/>
+      <rect x="436" y="28" width="108" height="64" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+      <text x="490" y="52" fill="#818cf8" font-size="11.5" font-weight="bold" text-anchor="middle">Step 4</text>
+      <text x="490" y="76" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">HAVING</text>
 
-      <rect x="505" y="30" width="95" height="52" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
-      <text x="552" y="51" fill="#22c55e" font-size="11" font-weight="bold" text-anchor="middle">Step 5</text>
-      <text x="552" y="70" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">SELECT</text>
+      <line x1="544" y1="60" x2="572" y2="60" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-lo)"/>
 
-      <line x1="600" y1="56" x2="615" y2="56" stroke="#94a3b8" stroke-width="2"/>
-      <polygon points="615,52 622,56 615,60" fill="#94a3b8"/>
+      <rect x="576" y="28" width="108" height="64" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+      <text x="630" y="52" fill="#4ade80" font-size="11.5" font-weight="bold" text-anchor="middle">Step 5</text>
+      <text x="630" y="76" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">SELECT</text>
 
-      <rect x="622" y="30" width="90" height="52" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-      <text x="667" y="51" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">Step 6</text>
-      <text x="667" y="70" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">ORDER BY</text>
+      <line x1="684" y1="60" x2="712" y2="60" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-lo)"/>
+
+      <rect x="716" y="28" width="108" height="64" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="770" y="52" fill="#fbbf24" font-size="11.5" font-weight="bold" text-anchor="middle">Step 6</text>
+      <text x="770" y="76" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">ORDER BY</text>
     </svg>`
   },
   {
@@ -2035,7 +2123,7 @@ function buildTopicCard(item, index = 0) {
   const pointsHtml = item.points && item.points.length
     ? `<ul class="points-list">${item.points.map(p => `<li>${p}</li>`).join('')}</ul>`
     : '';
-  const svgHtml = item.svg ? `<div class="svg-box">${item.svg}</div>` : '';
+  const svgHtml = item.svg ? `<div class="svg-box" dir="ltr">${item.svg}</div>` : '';
   const comparisonHtml = item.comparisonTable ? renderTableHtml(item.comparisonTable, false) : '';
   const codeHtml = item.sqlCode ? renderCodeBlock(item.sqlCode, item.codeLabel || 'T-SQL') : '';
 
@@ -2326,346 +2414,32 @@ function initSearch() {
   });
 }
 
-/* ---------- Interactive Multi-Table SQL Evaluator for Practical Labs (CompanyDB & UniversityDB) ---------- */
-function buildLabTablesMap(lab) {
-  const map = {};
-  (lab.tables || []).forEach(t => {
-    const rawName = (t.title || '').replace(/^Table\s*\d+\s*:\s*/i, '').trim();
-    const cols = (t.headers || []).map(h => h.replace(/\s*\([^)]*\)\s*/g, '').trim());
-    const rows = (t.rows || []).map(r => {
-      const obj = {};
-      cols.forEach((c, idx) => {
-        const val = r[idx];
-        if (val === undefined || val === null || /^null$/i.test(String(val).trim())) {
-          obj[c] = null;
-        } else if (/^-?\d+(\.\d+)?$/.test(String(val).trim())) {
-          obj[c] = Number(val);
-        } else {
-          obj[c] = String(val);
+/* ---------- Unified Interactive Multi-Table SQL Evaluator for Practical Labs ---------- */
+function getSandboxForLabTask(lab, taskIdx) {
+  const engine = window.DBSqlEngine;
+  const baseMap = engine.buildTablesMapFromLab(lab);
+  const task = lab.tasks[taskIdx];
+  if (!task || !task.answerSql) return baseMap;
+
+  if (/^\s*(UPDATE|DELETE)\b/i.test(task.answerSql)) {
+    try {
+      const probe = engine.executeScript(task.answerSql, baseMap);
+      const anyZero = probe.results.some(r => (r.cmd === 'UPDATE' || r.cmd === 'DELETE') && r.affectedRows === 0);
+      if (anyZero) {
+        let seededDb = engine.cloneTablesMap(baseMap);
+        for (let k = 0; k < taskIdx; k++) {
+          const prev = lab.tasks[k];
+          if (prev && /^\s*INSERT\b/i.test(prev.answerSql)) {
+            seededDb = engine.executeScript(prev.answerSql, seededDb).db;
+          }
         }
-      });
-      return obj;
-    });
-    map[rawName.toLowerCase()] = { name: rawName, cols, rows };
-  });
-  return map;
-}
-
-function resolveLabCol(cols, raw) {
-  const clean = raw.trim().replace(/^\[|\]$/g, '');
-  return cols.find(c => c.toLowerCase() === clean.toLowerCase()) || null;
-}
-
-function parseLabLiteral(tok) {
-  const s = tok.trim();
-  if ((s.startsWith("'") && s.endsWith("'")) || (s.startsWith('"') && s.endsWith('"'))) return s.slice(1, -1);
-  if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
-  if (/^null$/i.test(s)) return null;
-  return s;
-}
-
-function evalLabCondition(row, cols, expr) {
-  let e = expr.trim();
-  while (e.startsWith('(') && e.endsWith(')')) {
-    let depth = 0, wraps = true;
-    for (let i = 0; i < e.length - 1; i++) {
-      if (e[i] === '(') depth++;
-      else if (e[i] === ')') depth--;
-      if (depth === 0) { wraps = false; break; }
-    }
-    if (wraps) e = e.slice(1, -1).trim(); else break;
-  }
-
-  // Split top-level OR
-  const orParts = [];
-  let cur = '', depth = 0, inStr = false;
-  for (let i = 0; i < e.length; i++) {
-    const ch = e[i];
-    if (ch === "'" && e[i - 1] !== '\\') inStr = !inStr;
-    if (!inStr) {
-      if (ch === '(') depth++;
-      else if (ch === ')') depth--;
-      if (depth === 0 && /^\s+OR\s+/i.test(e.slice(i))) {
-        orParts.push(cur.trim());
-        const m = e.slice(i).match(/^\s+OR\s+/i);
-        i += m[0].length - 1;
-        cur = '';
-        continue;
+        return seededDb;
       }
+    } catch {
+      return baseMap;
     }
-    cur += ch;
   }
-  if (orParts.length) {
-    orParts.push(cur.trim());
-    return orParts.some(p => evalLabCondition(row, cols, p));
-  }
-
-  // Split top-level AND (ignoring BETWEEN ... AND ...)
-  const andParts = [];
-  cur = ''; depth = 0; inStr = false;
-  let inBetween = false;
-  for (let i = 0; i < e.length; i++) {
-    const ch = e[i];
-    if (ch === "'" && e[i - 1] !== '\\') inStr = !inStr;
-    if (!inStr) {
-      if (ch === '(') depth++;
-      else if (ch === ')') depth--;
-      if (depth === 0 && /^\bBETWEEN\b/i.test(e.slice(i))) inBetween = true;
-      if (depth === 0 && /^\s+AND\s+/i.test(e.slice(i))) {
-        if (inBetween) {
-          inBetween = false;
-        } else {
-          andParts.push(cur.trim());
-          const m = e.slice(i).match(/^\s+AND\s+/i);
-          i += m[0].length - 1;
-          cur = '';
-          continue;
-        }
-      }
-    }
-    cur += ch;
-  }
-  if (andParts.length) {
-    andParts.push(cur.trim());
-    return andParts.every(p => evalLabCondition(row, cols, p));
-  }
-
-  // IS [NOT] NULL
-  let m = e.match(/^(\[?\w+\]?)\s+IS\s+(NOT\s+)?NULL$/i);
-  if (m) {
-    const col = resolveLabCol(cols, m[1]);
-    if (!col) throw new Error(`العمود ${m[1]} غير موجود في هذا الجدول.`);
-    return m[2] ? row[col] !== null : row[col] === null;
-  }
-  // [NOT] BETWEEN
-  m = e.match(/^(\[?\w+\]?)\s+(NOT\s+)?BETWEEN\s+(.+?)\s+AND\s+(.+)$/i);
-  if (m) {
-    const col = resolveLabCol(cols, m[1]);
-    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
-    const v = row[col];
-    if (v === null) return false;
-    const lo = parseLabLiteral(m[3]), hi = parseLabLiteral(m[4]);
-    const ok = v >= lo && v <= hi;
-    return m[2] ? !ok : ok;
-  }
-  // [NOT] IN (...)
-  m = e.match(/^(\[?\w+\]?)\s+(NOT\s+)?IN\s*\(([^)]+)\)$/i);
-  if (m) {
-    const col = resolveLabCol(cols, m[1]);
-    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
-    const vals = m[3].split(',').map(x => parseLabLiteral(x));
-    const ok = vals.some(v => typeof v === 'string' && typeof row[col] === 'string'
-      ? v.toLowerCase() === row[col].toLowerCase()
-      : v === row[col]);
-    return m[2] ? !ok : ok;
-  }
-  // [NOT] LIKE
-  m = e.match(/^(\[?\w+\]?)\s+(NOT\s+)?LIKE\s+('[^']*'|"[^"]*")$/i);
-  if (m) {
-    const col = resolveLabCol(cols, m[1]);
-    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
-    const val = row[col];
-    if (val === null) return false;
-    const pat = parseLabLiteral(m[3]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.');
-    const ok = new RegExp(`^${pat}$`, 'i').test(String(val));
-    return m[2] ? !ok : ok;
-  }
-  // Standard comparisons
-  m = e.match(/^(\[?\w+\]?)\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/);
-  if (m) {
-    const col = resolveLabCol(cols, m[1]);
-    if (!col) throw new Error(`العمود ${m[1]} غير موجود.`);
-    const a = row[col], b = parseLabLiteral(m[3]);
-    if (a === null) return false;
-    const op = m[2];
-    const cmpA = typeof a === 'string' && typeof b === 'string' ? a.toLowerCase() : a;
-    const cmpB = typeof a === 'string' && typeof b === 'string' ? b.toLowerCase() : b;
-    if (op === '=') return cmpA === cmpB;
-    if (op === '<>' || op === '!=') return cmpA !== cmpB;
-    if (op === '>') return cmpA > cmpB;
-    if (op === '<') return cmpA < cmpB;
-    if (op === '>=') return cmpA >= cmpB;
-    if (op === '<=') return cmpA <= cmpB;
-  }
-  throw new Error('صيغة شرط WHERE غير مفهومة. راجع المعاملات (=, >, <, BETWEEN, IN, LIKE, AND, OR).');
-}
-
-function computeLabAgg(fn, arg, groupRows, cols) {
-  const f = fn.toUpperCase();
-  if (f === 'COUNT') {
-    if (arg.trim() === '*') return groupRows.length;
-    const col = resolveLabCol(cols, arg);
-    if (!col) throw new Error(`العمود ${arg} غير موجود.`);
-    return groupRows.filter(r => r[col] !== null).length;
-  }
-  const col = resolveLabCol(cols, arg);
-  if (!col) throw new Error(`العمود ${arg} غير موجود.`);
-  const nums = groupRows.map(r => r[col]).filter(v => typeof v === 'number');
-  if (!nums.length) return null;
-  if (f === 'MAX') return Math.max(...nums);
-  if (f === 'MIN') return Math.min(...nums);
-  if (f === 'SUM') return nums.reduce((a, b) => a + b, 0);
-  if (f === 'AVG') return +(nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2);
-  throw new Error(`دالة غير مدعومة: ${fn}`);
-}
-
-function runLabSelect(rawSql, tablesMap) {
-  let sql = rawSql.replace(/--[^\n]*/g, '').replace(/\s+/g, ' ').trim().replace(/;+\s*$/, '');
-  if (!/^SELECT\b/i.test(sql)) throw new Error('الاستعلام يجب أن يبدأ بـ SELECT.');
-  if (/\bJOIN\b/i.test(sql)) throw new Error('هذا التدريب بدون JOIN — استخدم الاستعلام على جدول واحد.');
-
-  const fromMatch = sql.match(/\bFROM\s+(\[?\w+\]?)/i);
-  if (!fromMatch) throw new Error('تأكد من كتابة FROM متبوعة باسم الجدول.');
-  const tblKey = fromMatch[1].replace(/^\[|\]$/g, '').toLowerCase();
-  const tbl = tablesMap[tblKey];
-  if (!tbl) {
-    const names = Object.values(tablesMap).map(x => x.name).join(', ');
-    throw new Error(`الجدول "${fromMatch[1]}" غير موجود. الجداول المتاحة: ${names}`);
-  }
-
-  let selectPart = sql.slice(6, fromMatch.index).trim();
-  let rest = sql.slice(fromMatch.index + fromMatch[0].length).trim();
-
-  let distinct = false;
-  if (/^DISTINCT\b/i.test(selectPart)) { distinct = true; selectPart = selectPart.replace(/^DISTINCT\b/i, '').trim(); }
-  let topN = null;
-  const topM = selectPart.match(/^TOP\s*\(?\s*(\d+)\s*\)?/i);
-  if (topM) { topN = Number(topM[1]); selectPart = selectPart.slice(topM[0].length).trim(); }
-
-  const clauseIdx = (re) => { const m = rest.match(re); return m ? { idx: m.index, len: m[0].length } : null; };
-  const cWhere = clauseIdx(/\bWHERE\b/i);
-  const cGroup = clauseIdx(/\bGROUP\s+BY\b/i);
-  const cHaving = clauseIdx(/\bHAVING\b/i);
-  const cOrder = clauseIdx(/\bORDER\s+BY\b/i);
-
-  const sliceBetween = (startObj, nextObjs) => {
-    if (!startObj) return null;
-    const after = startObj.idx + startObj.len;
-    const ends = nextObjs.filter(Boolean).map(x => x.idx).filter(i => i > startObj.idx);
-    const end = ends.length ? Math.min(...ends) : rest.length;
-    return rest.slice(after, end).trim();
-  };
-
-  const whereStr = sliceBetween(cWhere, [cGroup, cHaving, cOrder]);
-  const groupStr = sliceBetween(cGroup, [cHaving, cOrder]);
-  const havingStr = sliceBetween(cHaving, [cOrder]);
-  const orderStr = sliceBetween(cOrder, []);
-
-  let rows = tbl.rows.slice();
-  if (whereStr) rows = rows.filter(r => evalLabCondition(r, tbl.cols, whereStr));
-
-  const rawItems = selectPart.split(',').map(x => x.trim()).filter(Boolean);
-  const hasAgg = rawItems.some(it => /\b(MAX|MIN|AVG|SUM|COUNT)\s*\(/i.test(it));
-
-  let headers = [];
-  let outRows = [];
-
-  if (groupStr || hasAgg) {
-    let groupCol = null;
-    if (groupStr) {
-      groupCol = resolveLabCol(tbl.cols, groupStr);
-      if (!groupCol) throw new Error(`عمود GROUP BY غير موجود: ${groupStr}`);
-    }
-    const groups = new Map();
-    if (groupCol) {
-      rows.forEach(r => {
-        const k = r[groupCol];
-        if (!groups.has(k)) groups.set(k, []);
-        groups.get(k).push(r);
-      });
-    } else {
-      groups.set('__ALL__', rows);
-    }
-
-    const parsedCols = rawItems.map(it => {
-      const aliasM = it.match(/^(.+?)\s+(?:AS\s+)?(\[?\w+\]?)$/i);
-      const expr = aliasM && !/^(MAX|MIN|AVG|SUM|COUNT)\s*\([^)]*\)$/i.test(it) ? aliasM[1].trim() : it;
-      const alias = aliasM && expr !== it ? aliasM[2].replace(/^\[|\]$/g, '') : expr;
-      const aggM = expr.match(/^(MAX|MIN|AVG|SUM|COUNT)\s*\(\s*([^)]+)\s*\)$/i);
-      if (aggM) return { kind: 'agg', fn: aggM[1], arg: aggM[2], label: alias };
-      const col = resolveLabCol(tbl.cols, expr);
-      if (!col) throw new Error(`العمود ${expr} غير موجود.`);
-      return { kind: 'col', col, label: alias === expr ? col : alias };
-    });
-    headers = parsedCols.map(c => c.label);
-
-    for (const [, gRows] of groups.entries()) {
-      if (havingStr) {
-        const hm = havingStr.match(/^(MAX|MIN|AVG|SUM|COUNT)\s*\(\s*([^)]+)\s*\)\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/i);
-        if (!hm) throw new Error('صيغة شرط HAVING غير صحيحة (مثال: HAVING COUNT(*) > 1).');
-        const val = computeLabAgg(hm[1], hm[2], gRows, tbl.cols);
-        const rhs = parseLabLiteral(hm[4]);
-        const op = hm[3];
-        const pass = op === '>' ? val > rhs : op === '<' ? val < rhs : op === '>=' ? val >= rhs : op === '<=' ? val <= rhs : op === '=' ? val === rhs : val !== rhs;
-        if (!pass) continue;
-      }
-      const outObj = {};
-      const outArr = parsedCols.map(pc => {
-        const v = pc.kind === 'agg' ? computeLabAgg(pc.fn, pc.arg, gRows, tbl.cols) : gRows[0][pc.col];
-        outObj[pc.label.toLowerCase()] = v;
-        if (pc.kind === 'col') outObj[pc.col.toLowerCase()] = v;
-        return v;
-      });
-      outRows.push({ arr: outArr, obj: outObj });
-    }
-  } else {
-    let parsedCols = [];
-    if (rawItems.length === 1 && rawItems[0] === '*') {
-      parsedCols = tbl.cols.map(c => ({ col: c, label: c }));
-    } else {
-      parsedCols = rawItems.map(it => {
-        const aliasM = it.match(/^(\[?\w+\]?)\s+(?:AS\s+)?(\[?\w+\]?)$/i);
-        const colName = aliasM ? aliasM[1] : it;
-        const col = resolveLabCol(tbl.cols, colName);
-        if (!col) throw new Error(`العمود ${colName} غير موجود في ${tbl.name}.`);
-        const label = aliasM ? aliasM[2].replace(/^\[|\]$/g, '') : col;
-        return { col, label };
-      });
-    }
-    headers = parsedCols.map(c => c.label);
-    outRows = rows.map(r => ({
-      arr: parsedCols.map(c => r[c.col]),
-      obj: Object.fromEntries(tbl.cols.map(c => [c.toLowerCase(), r[c]]))
-    }));
-  }
-
-  if (orderStr) {
-    const om = orderStr.match(/^(\[?\w+\]?)(?:\s+(ASC|DESC))?$/i);
-    if (!om) throw new Error('صيغة ORDER BY غير صحيحة (مثال: ORDER BY Salary DESC).');
-    const colKey = om[1].replace(/^\[|\]$/g, '').toLowerCase();
-    const desc = om[2] && om[2].toUpperCase() === 'DESC';
-    outRows.sort((a, b) => {
-      const va = a.obj[colKey], vb = b.obj[colKey];
-      if (va === vb) return 0;
-      if (va === null) return 1;
-      if (vb === null) return -1;
-      return (va > vb ? 1 : -1) * (desc ? -1 : 1);
-    });
-  }
-
-  let finalRows = outRows.map(x => x.arr);
-  if (distinct) {
-    const seen = new Set();
-    finalRows = finalRows.filter(r => {
-      const k = JSON.stringify(r);
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    });
-  }
-  if (topN !== null) finalRows = finalRows.slice(0, topN);
-  return { headers, rows: finalRows, hasOrder: Boolean(orderStr) };
-}
-
-function normalizeLabDml(sql) {
-  return sql
-    .replace(/--[^\n]*/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([(),=;<>!+\-*])\s*/g, '$1')
-    .replace(/!=/g, '<>')
-    .replace(/;+$/, '')
-    .trim()
-    .toLowerCase();
+  return baseMap;
 }
 
 const labDrafts = {};
@@ -2697,7 +2471,6 @@ function renderLabs() {
   });
 
   const lab = labs[state.activeLabIndex];
-  const tablesMap = buildLabTablesMap(lab);
   const tablesHtml = (lab.tables || []).map(t => renderTableHtml(t, true)).join('');
   const setupSqlHtml = lab.setupSql ? renderCodeBlock(lab.setupSql, 'Schema Setup (T-SQL)') : '';
 
@@ -2719,7 +2492,7 @@ function renderLabs() {
           <button type="button" class="btn-secondary" data-sol-lab="${i}">${solOpen ? 'إخفاء الحل' : '👁️ إظهار الحل'}</button>
         </div>
         ${fb ? `<div class="sql-fb ${fb.ok ? 'ok' : 'err'}">${fb.ok ? '✓ ' : '✕ '}${escapeHtml(fb.msg)}</div>` : ''}
-        ${live ? `<div class="sql-live-result">${renderTableHtml({ title: 'ناتج استعلامك (Live Output):', headers: live.headers, rows: live.rows.map(r => r.map(v => (v === null ? 'NULL' : String(v)))) }, true)}</div>` : ''}
+        ${live ? `<div class="sql-live-result">${renderTableHtml({ title: live.title || 'ناتج استعلامك (Live Output):', headers: live.headers, rows: live.rows.map(r => r.map(v => (v === null ? 'NULL' : String(v)))) }, true)}</div>` : ''}
         ${solOpen ? `<div style="margin-top:10px;">${renderCodeBlock(task.answerSql, 'الحل النموذجي')}${task.note ? `<div class="note-box">${escapeHtml(task.note)}</div>` : ''}</div>` : ''}
       </div>
     `;
@@ -2755,55 +2528,21 @@ function renderLabs() {
       const task = lab.tasks[i];
       const key = `lab-${state.activeLabIndex}-t-${i}`;
       const ed = document.getElementById(`ed-${key}`);
-      const userSql = ed ? ed.value.trim() : '';
+      const userSql = ed ? ed.value : '';
       labDrafts[key] = userSql;
 
-      if (!userSql) {
-        labFeedback[key] = { ok: false, msg: 'اكتب أمر SQL أولاً قبل التشغيل.' };
-        delete labLiveTables[key];
-        renderLabs();
-        return;
-      }
+      const sandboxMap = getSandboxForLabTask(lab, i);
+      const res = window.DBSqlEngine.gradeSubmission({
+        userSql,
+        expectedSql: task.answerSql,
+        tablesMap: sandboxMap
+      });
 
-      const isSelectTask = /^\s*SELECT\b/i.test(task.answerSql);
-      if (isSelectTask) {
-        try {
-          const userOut = runLabSelect(userSql, tablesMap);
-          const expOut = runLabSelect(task.answerSql, tablesMap);
-          labLiveTables[key] = userOut;
-
-          const normRows = (rows, ordered) => {
-            const arr = rows.map(r => r.map(v => (typeof v === 'number' ? Number(v.toFixed(2)) : v === null ? null : String(v).toLowerCase())));
-            return ordered ? JSON.stringify(arr) : JSON.stringify(arr.map(x => JSON.stringify(x)).sort());
-          };
-          const orderMatters = /\bORDER\s+BY\b/i.test(task.answerSql) && !/\bTOP\b/i.test(task.answerSql);
-          const ok = normRows(userOut.rows, orderMatters) === normRows(expOut.rows, orderMatters);
-
-          if (ok) {
-            labFeedback[key] = { ok: true, msg: 'ممتاز! ناتج استعلامك مطابق تماماً للنتيجة المطلوبة.' };
-          } else {
-            labFeedback[key] = { ok: false, msg: `تم تنفيذ الاستعلام (${userOut.rows.length} صفوف)، لكن الناتج مختلف عن المطلوب (${expOut.rows.length} صفوف). راجع الأعمدة أو الشرط وجرّب مرة أخرى.` };
-          }
-        } catch (err) {
-          delete labLiveTables[key];
-          labFeedback[key] = { ok: false, msg: err.message || 'خطأ في صيغة الاستعلام.' };
-        }
+      labFeedback[key] = { ok: res.ok, msg: res.msg };
+      if (res.liveTable) {
+        labLiveTables[key] = res.liveTable;
       } else {
         delete labLiveTables[key];
-        const normUser = normalizeLabDml(userSql);
-        const normExp = normalizeLabDml(task.answerSql);
-        if (normUser === normExp) {
-          labFeedback[key] = { ok: true, msg: 'ممتاز! أمر التعديل/الحذف/الإضافة صحيح 100%.' };
-        } else {
-          const expCmd = task.answerSql.trim().split(/\s+/)[0].toUpperCase();
-          if (!normUser.startsWith(expCmd.toLowerCase())) {
-            labFeedback[key] = { ok: false, msg: `تأكد من بدء الأمر بـ ${expCmd} حسب المطلوب في السؤال.` };
-          } else if (/\b(UPDATE|DELETE)\b/i.test(expCmd) && !/\bwhere\b/i.test(userSql)) {
-            labFeedback[key] = { ok: false, msg: `تنبيه مهم! لا تنسَ شرط WHERE في جملة ${expCmd} حتى لا تتأثر كل صفوف الجدول.` };
-          } else {
-            labFeedback[key] = { ok: false, msg: 'الأمر قريب من الصواب لكن هناك اختلاف في اسم الجدول أو العمود أو الشرط. راجع الصيغة أو اضغط «إظهار الحل» للمقارنة.' };
-          }
-        }
       }
       renderLabs();
     });

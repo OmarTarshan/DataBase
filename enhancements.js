@@ -474,7 +474,7 @@ if (typeof Promise.withResolvers !== "function") {
     });
   });
 
-  /* ---------- 6. OUTPUT-DRIVEN INTERACTIVE SQL PRACTICE LAB (ZERO JOIN) ---------- */
+  /* ---------- 6. UNIFIED SANDBOX SQL PRACTICE LAB (ZERO JOIN) ---------- */
   const SAMPLE_STUDENTS = [
     { ID: 1, Name: "Ahmed", Grade: 92, Dept: "CS", Age: 20 },
     { ID: 2, Name: "Sara", Grade: 85, Dept: "IT", Age: 21 },
@@ -486,273 +486,14 @@ if (typeof Promise.withResolvers !== "function") {
     { ID: 8, Name: "Nour", Grade: null, Dept: "IS", Age: 19 }
   ];
   const COL_NAMES = ["ID", "Name", "Grade", "Dept", "Age"];
-
-  function resolveCol(rawName) {
-    const clean = rawName.trim().replace(/^\[|\]$/g, "");
-    return COL_NAMES.find(c => c.toLowerCase() === clean.toLowerCase()) || null;
-  }
-
-  function parseLiteral(tok) {
-    const t = tok.trim();
-    if (/^'(.*)'$/.test(t)) return t.slice(1, -1);
-    if (/^"(.*)"$/.test(t)) return t.slice(1, -1);
-    if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
-    return t;
-  }
-
-  function likeToRegex(pattern) {
-    const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const reStr = "^" + escaped.replace(/%/g, ".*").replace(/_/g, ".") + "$";
-    return new RegExp(reStr, "i");
-  }
-
-  function evalSingleCondition(row, cond) {
-    const c = cond.trim();
-    let m;
-    if ((m = c.match(/^(\w+)\s+IS\s+NOT\s+NULL$/i))) {
-      const col = resolveCol(m[1]);
-      if (!col) throw new Error(`العمود ${m[1]} غير موجود في جدول Students.`);
-      return row[col] !== null && row[col] !== undefined;
+  const STUDENTS_TABLES_MAP = {
+    students: {
+      name: "Students",
+      cols: COL_NAMES.slice(),
+      colTypes: {},
+      rows: SAMPLE_STUDENTS.map(r => Object.assign({}, r))
     }
-    if ((m = c.match(/^(\w+)\s+IS\s+NULL$/i))) {
-      const col = resolveCol(m[1]);
-      if (!col) throw new Error(`العمود ${m[1]} غير موجود في جدول Students.`);
-      return row[col] === null || row[col] === undefined;
-    }
-    if ((m = c.match(/^(\w+)\s+(NOT\s+)?BETWEEN\s+([^\s]+)\s+AND\s+([^\s]+)$/i))) {
-      const col = resolveCol(m[1]);
-      if (!col) throw new Error(`العمود ${m[1]} غير موجود في جدول Students.`);
-      const v = row[col];
-      if (v === null) return false;
-      const a = parseLiteral(m[3]), b = parseLiteral(m[4]);
-      const inRange = v >= a && v <= b;
-      return m[2] ? !inRange : inRange;
-    }
-    if ((m = c.match(/^(\w+)\s+(NOT\s+)?IN\s*\(([^)]+)\)$/i))) {
-      const col = resolveCol(m[1]);
-      if (!col) throw new Error(`العمود ${m[1]} غير موجود في جدول Students.`);
-      const vals = m[3].split(",").map(parseLiteral);
-      const v = row[col];
-      const found = vals.some(x => String(x).toLowerCase() === String(v).toLowerCase());
-      return m[2] ? !found : found;
-    }
-    if ((m = c.match(/^(\w+)\s+(NOT\s+)?LIKE\s+('[^']*'|"[^"]*")$/i))) {
-      const col = resolveCol(m[1]);
-      if (!col) throw new Error(`العمود ${m[1]} غير موجود في جدول Students.`);
-      const v = row[col];
-      if (v === null) return false;
-      const matched = likeToRegex(parseLiteral(m[3])).test(String(v));
-      return m[2] ? !matched : matched;
-    }
-    if ((m = c.match(/^(\w+)\s*(=|!=|<>|>=|<=|>|<)\s*(.+)$/i))) {
-      const col = resolveCol(m[1]);
-      if (!col) throw new Error(`العمود ${m[1]} غير موجود في جدول Students.`);
-      const v = row[col];
-      if (v === null) return false;
-      const rhs = parseLiteral(m[3]);
-      const op = m[2];
-      const eq = typeof v === "number" && typeof rhs === "number"
-        ? v === rhs
-        : String(v).toLowerCase() === String(rhs).toLowerCase();
-      if (op === "=") return eq;
-      if (op === "!=" || op === "<>") return !eq;
-      if (op === ">") return v > rhs;
-      if (op === "<") return v < rhs;
-      if (op === ">=") return v >= rhs;
-      if (op === "<=") return v <= rhs;
-    }
-    throw new Error(`تعذّر فهم الشرط: ${c}`);
-  }
-
-  function evalWhereClause(row, whereStr) {
-    if (!whereStr) return true;
-    // Protect BETWEEN ... AND ... before splitting by OR / AND
-    const protectedStr = whereStr.replace(/(\bBETWEEN\s+[^\s]+)\s+AND\s+([^\s]+)/gi, "$1 __B_AND__ $2");
-    const orParts = protectedStr.split(/\s+OR\s+/i);
-    return orParts.some(orPart => {
-      const andParts = orPart.split(/\s+AND\s+/i);
-      return andParts.every(part => {
-        const restored = part.replace(/__B_AND__/g, "AND").trim().replace(/^\((.*)\)$/, "$1");
-        if (/^NOT\s+/i.test(restored)) {
-          return !evalSingleCondition(row, restored.replace(/^NOT\s+/i, ""));
-        }
-        return evalSingleCondition(row, restored);
-      });
-    });
-  }
-
-  function computeAggregate(fnName, arg, rows) {
-    const fn = fnName.toUpperCase();
-    if (fn === "COUNT") {
-      if (arg.trim() === "*") return rows.length;
-      const col = resolveCol(arg);
-      if (!col) throw new Error(`العمود ${arg} غير موجود.`);
-      return rows.filter(r => r[col] !== null && r[col] !== undefined).length;
-    }
-    const col = resolveCol(arg);
-    if (!col) throw new Error(`العمود ${arg} غير موجود.`);
-    const nums = rows.map(r => r[col]).filter(v => typeof v === "number");
-    if (!nums.length) return null;
-    if (fn === "MAX") return Math.max(...nums);
-    if (fn === "MIN") return Math.min(...nums);
-    if (fn === "SUM") return nums.reduce((a, b) => a + b, 0);
-    if (fn === "AVG") return +(nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2);
-    throw new Error(`دالة تجميع غير مدعومة: ${fnName}`);
-  }
-
-  function executeSelectSQL(rawSql) {
-    const sql = rawSql.trim().replace(/;+\s*$/, "").replace(/\s+/g, " ");
-    if (/\bJOIN\b/i.test(sql)) {
-      throw new Error("تنبيه: JOIN خارج نطاق منهج IT205 — استخدم استعلام SELECT مباشر على جدول Students.");
-    }
-    const m = sql.match(/^SELECT\s+(DISTINCT\s+)?(?:TOP\s+(\d+)\s+)?(.+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+GROUP\s+BY\s+(.+?))?(?:\s+HAVING\s+(.+?))?(?:\s+ORDER\s+BY\s+(.+?))?$/i);
-    if (!m) {
-      throw new Error("تأكد من صيغة SELECT الصحيحة: SELECT ... FROM Students ...");
-    }
-    const isDistinct = Boolean(m[1]);
-    const topN = m[2] ? Number(m[2]) : null;
-    const selectClause = m[3].trim();
-    const tableName = m[4].trim();
-    const whereClause = m[5] ? m[5].trim() : null;
-    const groupByClause = m[6] ? m[6].trim() : null;
-    const havingClause = m[7] ? m[7].trim() : null;
-    const orderByClause = m[8] ? m[8].trim() : null;
-
-    if (tableName.toLowerCase() !== "students") {
-      throw new Error(`الجدول ${tableName} غير موجود — استخدم اسم الجدول Students.`);
-    }
-
-    let rows = SAMPLE_STUDENTS.filter(r => evalWhereClause(r, whereClause));
-
-    // Parse select expressions
-    const exprs = selectClause === "*"
-      ? COL_NAMES.map(c => ({ type: "col", col: c, label: c }))
-      : selectClause.split(",").map(part => {
-          const p = part.trim();
-          const aliasMatch = p.match(/^(.+?)\s+(?:AS\s+)?([A-Za-z_]\w*)$/i);
-          let core = p;
-          let alias = null;
-          if (aliasMatch && !/^(COUNT|SUM|AVG|MAX|MIN)$/i.test(aliasMatch[2]) && !/\b(FROM|WHERE)\b/i.test(aliasMatch[2])) {
-            core = aliasMatch[1].trim();
-            alias = aliasMatch[2].trim();
-          }
-          const aggMatch = core.match(/^(COUNT|SUM|AVG|MAX|MIN)\s*\(\s*(\*|\w+)\s*\)$/i);
-          if (aggMatch) {
-            return { type: "agg", fn: aggMatch[1].toUpperCase(), arg: aggMatch[2], label: alias || `${aggMatch[1].toUpperCase()}(${aggMatch[2]})` };
-          }
-          const col = resolveCol(core);
-          if (!col) throw new Error(`العمود "${core}" غير موجود في جدول Students.`);
-          return { type: "col", col, label: alias || col };
-        });
-
-    const hasAgg = exprs.some(e => e.type === "agg");
-    let outRows = [];
-
-    if (groupByClause || hasAgg) {
-      let groups;
-      if (groupByClause) {
-        const gCol = resolveCol(groupByClause);
-        if (!gCol) throw new Error(`عمود GROUP BY "${groupByClause}" غير موجود.`);
-        const map = new Map();
-        rows.forEach(r => {
-          const k = r[gCol];
-          if (!map.has(k)) map.set(k, []);
-          map.get(k).push(r);
-        });
-        groups = Array.from(map.values());
-      } else {
-        groups = [rows];
-      }
-
-      if (havingClause) {
-        const hm = havingClause.match(/^(COUNT|SUM|AVG|MAX|MIN)\s*\(\s*(\*|\w+)\s*\)\s*(=|!=|<>|>=|<=|>|<)\s*(-?\d+(?:\.\d+)?)$/i);
-        if (!hm) throw new Error(`تعذّر فهم شرط HAVING: ${havingClause}`);
-        groups = groups.filter(gRows => {
-          const val = computeAggregate(hm[1], hm[2], gRows);
-          const rhs = Number(hm[4]);
-          const op = hm[3];
-          if (op === "=") return val === rhs;
-          if (op === "!=" || op === "<>") return val !== rhs;
-          if (op === ">") return val > rhs;
-          if (op === "<") return val < rhs;
-          if (op === ">=") return val >= rhs;
-          if (op === "<=") return val <= rhs;
-          return false;
-        });
-      }
-
-      outRows = groups.map(gRows => {
-        const obj = {};
-        exprs.forEach(e => {
-          obj[e.label] = e.type === "agg" ? computeAggregate(e.fn, e.arg, gRows) : (gRows[0] ? gRows[0][e.col] : null);
-        });
-        return obj;
-      });
-    } else {
-      outRows = rows.map(r => {
-        const obj = {};
-        exprs.forEach(e => { obj[e.label] = r[e.col]; });
-        return obj;
-      });
-    }
-
-    if (isDistinct) {
-      const seen = new Set();
-      outRows = outRows.filter(r => {
-        const sig = JSON.stringify(Object.values(r));
-        if (seen.has(sig)) return false;
-        seen.add(sig);
-        return true;
-      });
-    }
-
-    if (orderByClause) {
-      const om = orderByClause.match(/^(.+?)(?:\s+(ASC|DESC))?$/i);
-      const orderTarget = om[1].trim();
-      const dir = (om[2] || "ASC").toUpperCase() === "DESC" ? -1 : 1;
-      const targetKey = Object.keys(outRows[0] || {}).find(k => k.toLowerCase() === orderTarget.toLowerCase()) || resolveCol(orderTarget);
-      if (targetKey && outRows.length && targetKey in outRows[0]) {
-        outRows.sort((a, b) => {
-          const va = a[targetKey], vb = b[targetKey];
-          if (va === null && vb === null) return 0;
-          if (va === null) return 1;
-          if (vb === null) return -1;
-          if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
-          return String(va).localeCompare(String(vb)) * dir;
-        });
-      } else if (!groupByClause && !hasAgg && resolveCol(orderTarget)) {
-        // Order by column not projected in SELECT
-        const oc = resolveCol(orderTarget);
-        const paired = rows.map((orig, i) => ({ orig, proj: outRows[i] }));
-        paired.sort((a, b) => {
-          const va = a.orig[oc], vb = b.orig[oc];
-          if (va === null) return 1;
-          if (vb === null) return -1;
-          if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
-          return String(va).localeCompare(String(vb)) * dir;
-        });
-        outRows = paired.map(p => p.proj);
-      }
-    }
-
-    if (topN !== null) {
-      outRows = outRows.slice(0, topN);
-    }
-
-    const headers = exprs.map(e => e.label);
-    const matrix = outRows.map(r => headers.map(h => r[h]));
-    return { headers, rows: matrix };
-  }
-
-  function matricesEqual(a, b, orderMatters) {
-    if (a.length !== b.length) return false;
-    const normRow = r => JSON.stringify(r.map(v => (v === null ? null : String(v).toLowerCase())));
-    const sa = a.map(normRow);
-    const sb = b.map(normRow);
-    if (orderMatters) return sa.every((v, i) => v === sb[i]);
-    sa.sort(); sb.sort();
-    return sa.every((v, i) => v === sb[i]);
-  }
+  };
 
   const SQL_CHALLENGES = [
     {
@@ -838,15 +579,9 @@ if (typeof Promise.withResolvers !== "function") {
       badge: "DDL · ALTER TABLE",
       title: "إضافة عمود Email لجدول Students",
       prompt: "اكتب أمر T-SQL لإضافة عمود جديد باسم Email من نوع VARCHAR(100) إلى جدول Students.",
+      expectedSql: "ALTER TABLE Students ADD Email VARCHAR(100);",
       hint: "الصيغة في SQL Server: ALTER TABLE Students ADD Email VARCHAR(100);",
-      solution: "ALTER TABLE Students ADD Email VARCHAR(100);",
-      validate(raw) {
-        const s = raw.trim().replace(/;+\s*$/, "").replace(/\s+/g, " ");
-        if (!/^ALTER\s+TABLE\s+Students\s+ADD\s+(?:COLUMN\s+)?Email\s+(?:N?VARCHAR)\s*\(\s*100\s*\)$/i.test(s)) {
-          return { ok: false, msg: "تأكد من الصيغة: ALTER TABLE Students ADD Email VARCHAR(100);" };
-        }
-        return { ok: true, msg: "أمر ALTER TABLE صحيح 100%!" };
-      }
+      solution: "ALTER TABLE Students ADD Email VARCHAR(100);"
     },
     {
       id: "sql-9",
@@ -854,18 +589,9 @@ if (typeof Promise.withResolvers !== "function") {
       badge: "DML · UPDATE",
       title: "تحديث درجة الطالب رقم 3",
       prompt: "اكتب أمر UPDATE لتعديل درجة (Grade) الطالب صاحب ID = 3 لتصبح 95.",
+      expectedSql: "UPDATE Students SET Grade = 95 WHERE ID = 3;",
       hint: "UPDATE Students SET Grade = 95 WHERE ID = 3;",
-      solution: "UPDATE Students SET Grade = 95 WHERE ID = 3;",
-      validate(raw) {
-        const s = raw.trim().replace(/;+\s*$/, "").replace(/\s+/g, " ");
-        if (/^UPDATE\s+Students\s+SET\s+Grade\s*=\s*95$/i.test(s)) {
-          return { ok: false, msg: "انتبه! نسيت شرط WHERE ID = 3 — بدون WHERE سيتم تعديل درجات جميع الطلاب!" };
-        }
-        if (!/^UPDATE\s+Students\s+SET\s+Grade\s*=\s*95\s+WHERE\s+ID\s*=\s*3$/i.test(s)) {
-          return { ok: false, msg: "تأكد من الصيغة: UPDATE Students SET Grade = 95 WHERE ID = 3;" };
-        }
-        return { ok: true, msg: "أمر UPDATE صحيح 100% مع شرط WHERE!" };
-      }
+      solution: "UPDATE Students SET Grade = 95 WHERE ID = 3;"
     },
     {
       id: "sql-10",
@@ -873,18 +599,9 @@ if (typeof Promise.withResolvers !== "function") {
       badge: "DML · DELETE",
       title: "حذف الطلاب بدرجة أقل من 50",
       prompt: "اكتب أمر DELETE لحذف كل الطلاب الذين درجتهم (Grade) أقل من 50 من جدول Students.",
+      expectedSql: "DELETE FROM Students WHERE Grade < 50;",
       hint: "DELETE FROM Students WHERE Grade < 50;",
-      solution: "DELETE FROM Students WHERE Grade < 50;",
-      validate(raw) {
-        const s = raw.trim().replace(/;+\s*$/, "").replace(/\s+/g, " ");
-        if (/^DELETE\s+(FROM\s+)?Students$/i.test(s)) {
-          return { ok: false, msg: "انتبه! نسيت شرط WHERE Grade < 50 — بدون WHERE سيتم حذف كل الجدول!" };
-        }
-        if (!/^DELETE\s+(?:FROM\s+)?Students\s+WHERE\s+Grade\s*<\s*50$/i.test(s)) {
-          return { ok: false, msg: "تأكد من الصيغة: DELETE FROM Students WHERE Grade < 50;" };
-        }
-        return { ok: true, msg: "أمر DELETE صحيح 100%!" };
-      }
+      solution: "DELETE FROM Students WHERE Grade < 50;"
     }
   ];
 
@@ -947,7 +664,7 @@ if (typeof Promise.withResolvers !== "function") {
               <button type="button" class="btn-secondary" data-sol-sql="${ch.id}">👁️ إظهار الحل النموذجي</button>
             </div>
             ${fb ? `<div class="sql-fb ${fb.ok ? "ok" : "err"}">${fb.ok ? "✓ " : "✕ "}${escapeHtml(fb.msg)}</div>` : ""}
-            ${liveTbl ? `<div class="sql-live-result">${renderTableHtml({ title: "ناتج استعلامك (Live Output):", headers: liveTbl.headers, rows: liveTbl.rows.map(r => r.map(v => (v === null ? "NULL" : String(v)))) }, true)}</div>` : ""}
+            ${liveTbl ? `<div class="sql-live-result">${renderTableHtml({ title: liveTbl.title || "ناتج استعلامك (Live Output):", headers: liveTbl.headers, rows: liveTbl.rows.map(r => r.map(v => (v === null ? "NULL" : String(v)))) }, true)}</div>` : ""}
             ${sqlShowHint[ch.id] ? `<div class="sql-hint-box"><strong>💡 تلميح:</strong> ${escapeHtml(ch.hint)}</div>` : ""}
             ${sqlShowSol[ch.id] ? `<div class="sql-sol-box">${escapeHtml(ch.solution)}</div>` : ""}
           </div>
@@ -964,45 +681,25 @@ if (typeof Promise.withResolvers !== "function") {
       btn.addEventListener("click", () => {
         const id = btn.dataset.runSql;
         const ch = SQL_CHALLENGES.find(x => x.id === id);
-        const raw = (document.getElementById(`sql-ed-${id}`)?.value || "").trim();
+        const raw = document.getElementById(`sql-ed-${id}`)?.value || "";
         sqlDrafts[id] = raw;
 
-        if (!raw) {
-          sqlFeedback[id] = { ok: false, msg: "اكتب استعلام SQL أولاً ثم اضغط تشغيل." };
-          delete sqlLiveTables[id];
-          renderSqlLab();
-          return;
-        }
+        const res = window.DBSqlEngine.gradeSubmission({
+          userSql: raw,
+          expectedSql: ch.expectedSql,
+          tablesMap: STUDENTS_TABLES_MAP,
+          orderMatters: ch.orderMatters
+        });
 
-        if (ch.type === "select") {
-          try {
-            const actual = executeSelectSQL(raw);
-            const expected = executeSelectSQL(ch.expectedSql);
-            sqlLiveTables[id] = actual;
-            if (matricesEqual(actual.rows, expected.rows, ch.orderMatters)) {
-              sqlFeedback[id] = { ok: true, msg: `ممتاز! ناتج الاستعلام مطابق 100% للنتيجة المطلوبة (${actual.rows.length} صفوف).` };
-              if (!solvedSql.includes(id)) {
-                solvedSql.push(id);
-                safeSave(LAB_KEY, solvedSql);
-              }
-            } else {
-              sqlFeedback[id] = {
-                ok: false,
-                msg: `تم تنفيذ الاستعلام (${actual.rows.length} صفوف) لكن الناتج لا يطابق المطلوب (${expected.rows.length} صفوف). راجع الأعمدة أو الشرط أو الترتيب.`
-              };
-            }
-          } catch (err) {
-            delete sqlLiveTables[id];
-            sqlFeedback[id] = { ok: false, msg: err.message || "خطأ في صيغة الاستعلام." };
-          }
+        sqlFeedback[id] = { ok: res.ok, msg: res.msg };
+        if (res.liveTable) {
+          sqlLiveTables[id] = res.liveTable;
         } else {
           delete sqlLiveTables[id];
-          const res = ch.validate(raw);
-          sqlFeedback[id] = res;
-          if (res.ok && !solvedSql.includes(id)) {
-            solvedSql.push(id);
-            safeSave(LAB_KEY, solvedSql);
-          }
+        }
+        if (res.ok && !solvedSql.includes(id)) {
+          solvedSql.push(id);
+          safeSave(LAB_KEY, solvedSql);
         }
         renderSqlLab();
       });
@@ -1049,11 +746,17 @@ if (typeof Promise.withResolvers !== "function") {
 
   let quizPdfMode = "unsolved";
   let quizPdfScale = "fit"; // "fit" or number
+  let quizPdfLastEffScale = 1;
   let quizPdfExpanded = false;
   let quizPdfPage = 1;
   let quizPdfNumPages = 0;
   let quizPdfRenderSeq = 0;
+  let quizPdfLastRenderedWidth = 0;
+  let quizPdfLastRenderedUrl = "";
+  let quizPdfResizeObserver = null;
+  let quizPdfResizeTimer = null;
   let dbPdfJsPromise = null;
+  const dbPdfBytesCache = new Map();
   const quizAnswers = {};
 
   async function loadDbPdfJs() {
@@ -1066,12 +769,34 @@ if (typeof Promise.withResolvers !== "function") {
     return dbPdfJsPromise;
   }
 
+  async function getDbPdfBytes(pdfUrl) {
+    if (dbPdfBytesCache.has(pdfUrl)) {
+      // Return a fresh copy because pdf.js may transfer/detach the buffer to its worker
+      return dbPdfBytesCache.get(pdfUrl).slice();
+    }
+    const res = await fetch(pdfUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    dbPdfBytesCache.set(pdfUrl, bytes);
+    return bytes.slice();
+  }
+
   async function renderDbPdfPages(pdfUrl) {
-    const seq = ++quizPdfRenderSeq;
     const stage = document.getElementById("dbPdfStage");
     const pageLabel = document.getElementById("dbPdfPageLabel");
     const zoomLabel = document.getElementById("dbPdfZoomLabel");
     if (!stage) return;
+
+    // Defer rendering until the stage is actually visible and laid out (clientWidth > 0)
+    // so we never render at a shrunken fallback width while #tab-quiz is display:none.
+    const stageWidth = stage.clientWidth;
+    if (stageWidth < 100) {
+      return;
+    }
+
+    const seq = ++quizPdfRenderSeq;
+    quizPdfLastRenderedWidth = stageWidth;
+    quizPdfLastRenderedUrl = pdfUrl;
 
     if (zoomLabel) {
       zoomLabel.textContent = quizPdfScale === "fit" ? "ملاءمة" : `${Math.round(quizPdfScale * 100)}%`;
@@ -1083,9 +808,7 @@ if (typeof Promise.withResolvers !== "function") {
       const pdfjsLib = await loadDbPdfJs();
       if (seq !== quizPdfRenderSeq) return;
 
-      const res = await fetch(pdfUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const bytes = new Uint8Array(await res.arrayBuffer());
+      const bytes = await getDbPdfBytes(pdfUrl);
       if (seq !== quizPdfRenderSeq) return;
 
       const loadingTask = pdfjsLib.getDocument({
@@ -1107,7 +830,10 @@ if (typeof Promise.withResolvers !== "function") {
       stage.innerHTML = "";
       stage.scrollTop = 0;
 
-      const availW = Math.max(260, stage.clientWidth - 28);
+      // Measure actual inner width (excluding horizontal padding and scrollbar slack)
+      const cs = window.getComputedStyle(stage);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const availW = Math.max(280, stage.clientWidth - padX - 4);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       for (let p = 1; p <= pdfDoc.numPages; p++) {
@@ -1116,7 +842,15 @@ if (typeof Promise.withResolvers !== "function") {
         if (seq !== quizPdfRenderSeq) break;
 
         const baseVp = page.getViewport({ scale: 1 });
-        const effScale = quizPdfScale === "fit" ? Math.min(2.2, availW / baseVp.width) : quizPdfScale;
+        const effScale = quizPdfScale === "fit"
+          ? Math.min(2.5, Math.max(0.5, availW / baseVp.width))
+          : quizPdfScale;
+        if (p === 1) {
+          quizPdfLastEffScale = effScale;
+          if (zoomLabel && quizPdfScale === "fit") {
+            zoomLabel.textContent = `ملاءمة (${Math.round(effScale * 100)}%)`;
+          }
+        }
         const vp = page.getViewport({ scale: effScale });
 
         const slot = document.createElement("div");
@@ -1280,11 +1014,13 @@ if (typeof Promise.withResolvers !== "function") {
     document.getElementById("dbPdfPrev").addEventListener("click", () => jumpDbPdfPage(quizPdfPage - 1));
     document.getElementById("dbPdfNext").addEventListener("click", () => jumpDbPdfPage(quizPdfPage + 1));
     document.getElementById("dbPdfZoomOut").addEventListener("click", () => {
-      quizPdfScale = Math.max(0.6, +(typeof quizPdfScale === "number" ? quizPdfScale - 0.2 : 0.9).toFixed(2));
+      const base = typeof quizPdfScale === "number" ? quizPdfScale : quizPdfLastEffScale;
+      quizPdfScale = Math.max(0.5, +(base - 0.2).toFixed(2));
       renderDbPdfPages(pdfBase);
     });
     document.getElementById("dbPdfZoomIn").addEventListener("click", () => {
-      quizPdfScale = Math.min(2.4, +(typeof quizPdfScale === "number" ? quizPdfScale + 0.2 : 1.3).toFixed(2));
+      const base = typeof quizPdfScale === "number" ? quizPdfScale : quizPdfLastEffScale;
+      quizPdfScale = Math.min(2.6, +(base + 0.2).toFixed(2));
       renderDbPdfPages(pdfBase);
     });
     document.getElementById("dbPdfZoomFit").addEventListener("click", () => {
@@ -1297,6 +1033,10 @@ if (typeof Promise.withResolvers !== "function") {
     });
 
     const stage = document.getElementById("dbPdfStage");
+    if (quizPdfResizeObserver) {
+      quizPdfResizeObserver.disconnect();
+      quizPdfResizeObserver = null;
+    }
     if (stage) {
       stage.addEventListener("scroll", () => {
         if (!quizPdfNumPages) return;
@@ -1312,6 +1052,20 @@ if (typeof Promise.withResolvers !== "function") {
           if (lbl) lbl.textContent = `${best} / ${quizPdfNumPages}`;
         }
       });
+
+      if (typeof ResizeObserver !== "undefined") {
+        quizPdfResizeObserver = new ResizeObserver(() => {
+          const w = stage.clientWidth;
+          if (w < 100) return;
+          const needsInitial = quizPdfLastRenderedUrl !== pdfBase || stage.querySelectorAll("canvas").length === 0;
+          const widthChanged = Math.abs(w - quizPdfLastRenderedWidth) > 24;
+          if (needsInitial || (quizPdfScale === "fit" && widthChanged)) {
+            clearTimeout(quizPdfResizeTimer);
+            quizPdfResizeTimer = setTimeout(() => renderDbPdfPages(pdfBase), 100);
+          }
+        });
+        quizPdfResizeObserver.observe(stage);
+      }
     }
 
     container.querySelectorAll("[data-pq-q]").forEach(btn => {
