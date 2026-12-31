@@ -1543,10 +1543,64 @@ DELETE FROM Students WHERE StudentID = 4;`,
   }
 ];
 
+const EXAM_EMP_TABLE_VIEW = {
+  title: 'جدول Employees (EmpID, EmpName, Salary, DeptID)',
+  headers: ['EmpID', 'EmpName', 'Salary', 'DeptID'],
+  rows: [
+    ['1', 'Ahmed', '5000', '10'],
+    ['2', 'Mona', '6500', '10'],
+    ['3', 'Ali', '4000', '20'],
+    ['4', 'Sara', '5500', '20'],
+    ['5', 'Omar', '7200', '10']
+  ]
+};
+
+const EXAM_EMP_TABLES_MAP = {
+  employees: {
+    name: 'Employees',
+    cols: ['EmpID', 'EmpName', 'Salary', 'DeptID'],
+    colTypes: {},
+    rows: [
+      { EmpID: 1, EmpName: 'Ahmed', Salary: 5000, DeptID: 10 },
+      { EmpID: 2, EmpName: 'Mona', Salary: 6500, DeptID: 10 },
+      { EmpID: 3, EmpName: 'Ali', Salary: 4000, DeptID: 20 },
+      { EmpID: 4, EmpName: 'Sara', Salary: 5500, DeptID: 20 },
+      { EmpID: 5, EmpName: 'Omar', Salary: 7200, DeptID: 10 }
+    ]
+  }
+};
+
+const EXAM_STU_TABLE_VIEW = {
+  title: 'جدول Students (ID, Name, Grade, Dept)',
+  headers: ['ID', 'Name', 'Grade', 'Dept'],
+  rows: [
+    ['1', 'Ahmed', '92', 'CS'],
+    ['2', 'Sara', '85', 'IT'],
+    ['3', 'Omar', '78', 'CS'],
+    ['4', 'Aya', '95', 'CS'],
+    ['5', 'Mona', '64', 'IS']
+  ]
+};
+
+const EXAM_STU_TABLES_MAP = {
+  students: {
+    name: 'Students',
+    cols: ['ID', 'Name', 'Grade', 'Dept'],
+    colTypes: {},
+    rows: [
+      { ID: 1, Name: 'Ahmed', Grade: 92, Dept: 'CS' },
+      { ID: 2, Name: 'Sara', Grade: 85, Dept: 'IT' },
+      { ID: 3, Name: 'Omar', Grade: 78, Dept: 'CS' },
+      { ID: 4, Name: 'Aya', Grade: 95, Dept: 'CS' },
+      { ID: 5, Name: 'Mona', Grade: 64, Dept: 'IS' }
+    ]
+  }
+};
+
 window.EXAMS_DATA = [
   {
     title: 'امتحان 1: الأساسيات النظرية والـ ERD',
-    description: 'أسئلة اختيار من متعدد وصح وغلط على مفاهيم قواعد البيانات، معمارية Three-Schema، وعناصر الـ ERD.',
+    description: '15 سؤالاً شاملاً على مفاهيم قواعد البيانات، معمارية Three-Schema، قواعد العمل، وعناصر الـ ERD.',
     questions: [
       {
         typeLabel: 'اختيار من متعدد',
@@ -1622,12 +1676,52 @@ window.EXAMS_DATA = [
         options: ['صحيح (True)', 'خطأ (False)'],
         correctIndex: 1,
         explanation: 'خطأ: يجب أولاً فهم المشكلة وتحديد النطاق واستخراج الـ Business Rules قبل البدء في رسم الـ ERD.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'في معمارية التطبيقات ثلاثية الطبقات (Three-Tier Architecture)، ما الطبقة الوسطى بين العميل وقاعدة البيانات؟',
+        options: ['Database Driver', 'Application Server', 'File System', 'External View'],
+        correctIndex: 1,
+        explanation: 'في Three-Tier يقع خادم التطبيقات (Application Server) بين العميل (Client) وخادم قاعدة البيانات.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'وجود قيم متضاربة لنفس الطالب في ملفين مختلفين بنظام الملفات يُسمى:',
+        options: ['Data Isolation', 'Data Inconsistency', 'Program Dependence', 'Data Independence'],
+        correctIndex: 1,
+        explanation: 'تضارب القيم لنفس الحقيقة بين أكثر من نسخة هو عدم الاتساق (Data Inconsistency).'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'في الـ ERD، الشكل البيضاوي المزدوج (Double Oval) يُستخدم لتمثيل:',
+        options: ['Key Attribute', 'Derived Attribute', 'Multi-Valued Attribute', 'Simple Attribute'],
+        correctIndex: 2,
+        explanation: 'الصفة متعددة القيم (Multi-Valued) مثل PhoneNumbers تُرسم بشكل بيضاوي مزدوج.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'متى نستخدم الكيان الترابطي (Associative Entity) في مخطط الـ ERD؟',
+        options: [
+          'عندما تكون العلاقة 1:1 فقط',
+          'لفك علاقة M:N عندما تحمل العلاقة صفات وصفية خاصة بها مثل Grade',
+          'بدلاً من أي كيان ضعيف',
+          'لتخزين الفهارس الفيزيائية'
+        ],
+        correctIndex: 1,
+        explanation: 'الكيان الترابطي (مثل Enrollment) يفك علاقة M:N ويحتفظ بالصفات الخاصة بالارتباط مثل Grade و Semester.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'القدرة على إضافة عمود جديد للجدول في المستوى المفاهيمي دون كسر واجهات المستخدمين (Views) تُسمى:',
+        options: ['Physical Data Independence', 'Logical Data Independence', 'Entity Integrity', 'Referential Integrity'],
+        correctIndex: 1,
+        explanation: 'Logical Data Independence تفصل بين المستوى المفاهيمي (Conceptual) والمستوى الخارجي (External Views).'
       }
     ]
   },
   {
     title: 'امتحان 2: الـ Mapping وتحويل الـ ERD لجداول',
-    description: 'اختبار مركز على قواعد تحويل الكيانات والصفات والعلاقات (1:1 و 1:N و M:N و Unary) إلى Database Schema.',
+    description: '15 سؤالاً مركزاً على القواعد السبع لتحويل الكيانات والصفات والعلاقات (1:1 و 1:N و M:N و Unary و N-ary) إلى Schema.',
     questions: [
       {
         typeLabel: 'اختيار من متعدد',
@@ -1723,12 +1817,62 @@ window.EXAMS_DATA = [
         options: ['صحيح (True)', 'خطأ (False)'],
         correctIndex: 1,
         explanation: 'خطأ: في أغلب الحالات لا تُخزن الصفة المشتقة في قاعدة البيانات بل تُحسب عند الحاجة من الصفة المخزنة (BirthDate).'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'في علاقة Binary 1:1 إذا كان كلا الطرفين اختيارياً (Both Optional)، فكم جدولاً ينتج بعد الـ Mapping؟',
+        options: ['جدول واحد', 'جدولان', '3 جداول', 'لا يمكن تحويلها'],
+        correctIndex: 2,
+        explanation: 'عندما يكون كلا الطرفين Optional في علاقة 1:1 ننشئ 3 جداول (جدول لكل كيان + جدول ثالث للعلاقة).'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'عند تحويل علاقة ثلاثية (Ternary Relationship) بين Supplier و Part و Project، كم جدولاً ينتج؟',
+        options: ['3 جداول', '4 جداول (3 للكيانات + جدول رابع للعلاقة يضم الـ 3 FKs)', 'جدولان', 'جدول واحد'],
+        correctIndex: 1,
+        explanation: 'أي علاقة N-ary (مثل Ternary) تحتاج جدولاً لكل كيان بالإضافة لجدول للعلاقة يضم المفاتيح الأجنبية للكيانات الثلاثة.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'كيف يتم تحويل علاقة Unary M:N (مثل مقرر له عدة متطلبات سابقة Prerequisites)؟',
+        options: [
+          'جدول واحد فقط',
+          'جدولان: جدول الكيان + جدول ثانٍ للعلاقة يحتوي على عمودين FK يشيران لنفس الجدول',
+          '3 جداول',
+          'عمود نصي واحد'
+        ],
+        correctIndex: 1,
+        explanation: 'علاقة Unary M:N تحتاج جدولين: جدول الكيان (Course) + جدول وسيط يضم (CourseID, PrereqID) كـ Composite PK.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'عند تحويل الصفة المركبة (Composite Attribute) مثل Address(Street, City, Zip) في الـ Mapping:',
+        options: [
+          'ننشئ عموداً واحداً باسم Address فقط',
+          'ننشئ جدولاً منفصلاً دائماً',
+          'نضيف الصفات البسيطة (Street, City, Zip) كأعمدة في الجدول ولا ننشئ عمود Address',
+          'نحذفها تماماً'
+        ],
+        correctIndex: 2,
+        explanation: 'الصفة المركبة تُفكك إلى صفاتها البسيطة كأعمدة مباشرة داخل جدول الكيان.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'أين توضع الصفة الوصفية (Descriptive Attribute) مثل Grade في علاقة M:N بين Student و Course؟',
+        options: [
+          'في جدول Student',
+          'في جدول Course',
+          'في الجدول الوسيط الثالث (Stud_Course)',
+          'لا تُخزن'
+        ],
+        correctIndex: 2,
+        explanation: 'الصفات الوصفية لعلاقة M:N تُضاف دائماً كأعمدة داخل الجدول الوسيط الثالث.'
       }
     ]
   },
   {
-    title: 'امتحان 3: أوامر الـ SQL (DDL & DML & Constraints)',
-    description: 'أسئلة عملية على CREATE TABLE والقيود الستة و ALTER و TRUNCATE و INSERT / UPDATE / DELETE.',
+    title: 'امتحان 3: أوامر الـ SQL (DDL & DML & Constraints — هجين)',
+    description: '16 سؤالاً (12 اختياري وتوقع كود + 4 أسئلة كتابة أوامر DDL/DML حية مع تصحيح تلقائي).',
     questions: [
       {
         typeLabel: 'اختيار من متعدد',
@@ -1823,12 +1967,67 @@ SET Salary = 5000;`,
         options: ['صحيح (True)', 'خطأ (False)'],
         correctIndex: 0,
         explanation: 'صحيح: المفتاح الأجنبي يقبل NULL افتراضياً (وهو ما يمثل المشاركة الاختيارية)، إلا إذا قيدته بـ NOT NULL.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'ما الفرق الأساسي بين قيد PRIMARY KEY وقيد UNIQUE في SQL Server؟',
+        options: [
+          'كلاهما يمنع NULL',
+          'PRIMARY KEY يمنع NULL ويكون واحداً للجدول، بينما UNIQUE يسمح بقيمة NULL واحدة ويمكن تكراره لأكثر من عمود',
+          'UNIQUE يمنع الأرقام فقط',
+          'لا يوجد أي فرق بينهما'
+        ],
+        correctIndex: 1,
+        explanation: 'PRIMARY KEY لا يقبل NULL ومسموح بواحد فقط لكل جدول، أما UNIQUE فيسمح بـ NULL واحدة ويمكن وضعه على عدة أعمدة.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'أي أمر يحذف هيكل الجدول بالكامل مع بياناته وقيوده من قاعدة البيانات؟',
+        options: ['DELETE TABLE', 'TRUNCATE TABLE', 'DROP TABLE', 'REMOVE TABLE'],
+        correctIndex: 2,
+        explanation: 'DROP TABLE أمر DDL يزيل الجدول بالكامل من قاعدة البيانات.'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (DDL)',
+        question: 'اكتب أمر ALTER TABLE لإضافة عمود جديد باسم Phone من نوع VARCHAR(20) إلى جدول Students.',
+        schemaTable: EXAM_STU_TABLE_VIEW,
+        tablesMap: EXAM_STU_TABLES_MAP,
+        expectedSql: 'ALTER TABLE Students ADD Phone VARCHAR(20);',
+        explanation: 'في SQL Server نضيف عموداً جديداً بـ: ALTER TABLE Students ADD Phone VARCHAR(20);'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (DML)',
+        question: "اكتب أمر INSERT لإضافة طالب جديد إلى جدول Students بالقيم: ID=6, Name='Nour', Grade=90, Dept='IT'.",
+        schemaTable: EXAM_STU_TABLE_VIEW,
+        tablesMap: EXAM_STU_TABLES_MAP,
+        expectedSql: "INSERT INTO Students (ID, Name, Grade, Dept) VALUES (6, 'Nour', 90, 'IT');",
+        explanation: "يُقبل INSERT مع ذكر أسماء الأعمدة أو بدونها ما دامت القيم بالترتيب الصحيح."
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (DML)',
+        question: 'اكتب أمر UPDATE لزيادة راتب الموظف صاحب EmpID = 3 بمقدار 500 في جدول Employees.',
+        schemaTable: EXAM_EMP_TABLE_VIEW,
+        tablesMap: EXAM_EMP_TABLES_MAP,
+        expectedSql: 'UPDATE Employees SET Salary = Salary + 500 WHERE EmpID = 3;',
+        explanation: 'نستخدم SET Salary = Salary + 500 (أو القيمة النهائية 4500) مع شرط WHERE EmpID = 3.'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (DML)',
+        question: 'اكتب أمر DELETE لحذف كل الطلاب الذين درجتهم أقل من 70 من جدول Students.',
+        schemaTable: EXAM_STU_TABLE_VIEW,
+        tablesMap: EXAM_STU_TABLES_MAP,
+        expectedSql: 'DELETE FROM Students WHERE Grade < 70;',
+        explanation: 'أمر الحذف المشروط: DELETE FROM Students WHERE Grade < 70;'
       }
     ]
   },
   {
-    title: 'امتحان 4: الامتحان الشامل (SELECT + المنهج بالكامل)',
-    description: 'امتحان شامل يحاكي الاختبار النهائي: ترتيب التنفيذ المنطقي، WHERE، LIKE، TOP، GROUP BY، HAVING، والنظري والـ Mapping.',
+    title: 'امتحان 4: الامتحان النهائي الشامل (28 سؤالاً — هجين MCQ + SQL)',
+    description: 'محاكاة كاملة للامتحان النهائي (21 سؤالاً نظرياً و Mapping و DDL/DML و SELECT + 7 أسئلة كتابة SQL حية بدون JOIN).',
     questions: [
       {
         typeLabel: 'اختيار من متعدد',
@@ -1949,6 +2148,148 @@ HAVING COUNT(*) > 1;`,
         options: ['Domain Integrity', 'Entity Integrity', 'Referential Integrity', 'Physical Independence'],
         correctIndex: 2,
         explanation: 'Referential Integrity (عبر Foreign Key) تمنع وجود سجلات يتيمة (Orphan Records).'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'أي دالة تجميع تتجاهل القيم الفارغة (NULL) تلقائياً عند حساب المتوسط الحسابي للرواتب؟',
+        options: ['COUNT(*)', 'AVG(Salary)', 'TOP(1)', 'DISTINCT'],
+        correctIndex: 1,
+        explanation: 'دوال التجميع على الأعمدة (AVG, SUM, MIN, MAX, COUNT(col)) تتجاهل NULL تلقائياً.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'في SQL Server، الشرط WHERE Dept IN (\'CS\', \'IT\') يكافئ تماماً:',
+        options: [
+          "WHERE Dept = 'CS' AND Dept = 'IT'",
+          "WHERE Dept = 'CS' OR Dept = 'IT'",
+          "WHERE Dept BETWEEN 'CS' AND 'IT'",
+          "WHERE Dept LIKE 'CS%IT'"
+        ],
+        correctIndex: 1,
+        explanation: 'المعامل IN هو اختصار لعدة شروط مساواة مربوطة بـ OR.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'ما الترتيب الافتراضي عند كتابة ORDER BY Salary بدون تحديد ASC أو DESC؟',
+        options: ['تنازلي (DESC)', 'تصاعدي (ASC)', 'عشوائي', 'يعطي خطأ Syntax Error'],
+        correctIndex: 1,
+        explanation: 'الترتيب الافتراضي في ORDER BY هو تصاعدي (ASC).'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'عند تحويل علاقة Binary 1:N وكان طرف المتعدد (N-Side) اختيارياً (Optional)، كم جدولاً ينتج؟',
+        options: ['جدول واحد', 'جدولان', '3 جداول', '4 جداول'],
+        correctIndex: 2,
+        explanation: 'N-Side Optional في 1:N ينتج 3 جداول لتقليل قيم NULL.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'عند تحويل كيان ضعيف (Weak Entity) إلى جدول، ماذا يكون نوع المفتاح الأساسي له؟',
+        options: ['Partial Key فقط', 'Composite Primary Key (Owner FK + Partial Key)', 'Foreign Key فقط', 'بدون مفتاح'],
+        correctIndex: 1,
+        explanation: 'الكيان الضعيف يأخذ مفتاحاً مركباً من مفتاح الكيان القوي المالك + مفتاحه الجزئي.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'في معمارية Three-Schema، أي مستوى يتعامل مع الملفات والفهارس (Indexes) على القرص؟',
+        options: ['External Level', 'Conceptual Level', 'Internal Level', 'Application Level'],
+        correctIndex: 2,
+        explanation: 'المستوى الداخلي (Internal Level) مسؤول عن التخزين الفيزيائي والفهارس.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'أي قيد يضمن عدم ترك عمود الاسم فارغاً (NULL) عند إدخال صف جديد؟',
+        options: ['CHECK', 'DEFAULT', 'NOT NULL', 'FOREIGN KEY'],
+        correctIndex: 2,
+        explanation: 'قيد NOT NULL يمنع تخزين قيمة NULL داخل العمود.'
+      },
+      {
+        typeLabel: 'اختيار من متعدد',
+        question: 'لماذا نستخدم WHERE قبل GROUP BY بدلاً من وضع شروط الصفوف داخل HAVING؟',
+        options: [
+          'لأن WHERE تفلتر الصفوف مبكراً قبل التجميع فتحسّن الأداء ولا تقبل دوال التجميع',
+          'لأن HAVING لا تعمل مع GROUP BY',
+          'لأن WHERE تعمل بعد SELECT',
+          'لا فرق بينهما في الأداء أو الترتيب'
+        ],
+        correctIndex: 0,
+        explanation: 'WHERE تُنفذ قبل GROUP BY فتقلل الصفوف المراد تجميعها، بينما HAVING مخصصة لفلترة المجموعات ودوال التجميع.'
+      },
+      {
+        typeLabel: 'صح أم خطأ',
+        question: 'في SQL، استخدام WHERE Grade <> 80 يعطي نفس نتيجة WHERE Grade != 80 في SQL Server.',
+        options: ['صحيح (True)', 'خطأ (False)'],
+        correctIndex: 0,
+        explanation: 'صحيح: كلا الرمزين <> و != يمثلان «لا يساوي» في SQL Server (و <> هو القياسي في ANSI SQL).'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (SELECT)',
+        question: 'اعرض EmpName و Salary للموظفين الذين يزيد راتبهم عن 5000 مرتبين تنازلياً حسب Salary.',
+        schemaTable: EXAM_EMP_TABLE_VIEW,
+        tablesMap: EXAM_EMP_TABLES_MAP,
+        expectedSql: 'SELECT EmpName, Salary FROM Employees WHERE Salary > 5000 ORDER BY Salary DESC;',
+        orderMatters: true,
+        explanation: 'SELECT EmpName, Salary FROM Employees WHERE Salary > 5000 ORDER BY Salary DESC;'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (BETWEEN)',
+        question: 'اعرض كل الأعمدة للموظفين الذين يتراوح راتبهم بين 4500 و 6500 (شاملة الحدين).',
+        schemaTable: EXAM_EMP_TABLE_VIEW,
+        tablesMap: EXAM_EMP_TABLES_MAP,
+        expectedSql: 'SELECT * FROM Employees WHERE Salary BETWEEN 4500 AND 6500;',
+        orderMatters: false,
+        explanation: 'يُقبل Salary BETWEEN 4500 AND 6500 أو Salary >= 4500 AND Salary <= 6500.'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (LIKE)',
+        question: "اعرض Name فقط للطلاب الذين تبدأ أسماؤهم بحرف 'A' من جدول Students.",
+        schemaTable: EXAM_STU_TABLE_VIEW,
+        tablesMap: EXAM_STU_TABLES_MAP,
+        expectedSql: "SELECT Name FROM Students WHERE Name LIKE 'A%';",
+        orderMatters: false,
+        explanation: "SELECT Name FROM Students WHERE Name LIKE 'A%';"
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (DISTINCT)',
+        question: 'اعرض أرقام الأقسام (DeptID) المختلفة من جدول Employees بدون تكرار.',
+        schemaTable: EXAM_EMP_TABLE_VIEW,
+        tablesMap: EXAM_EMP_TABLES_MAP,
+        expectedSql: 'SELECT DISTINCT DeptID FROM Employees;',
+        orderMatters: false,
+        explanation: 'SELECT DISTINCT DeptID FROM Employees;'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (TOP)',
+        question: 'اعرض أعلى موظفين اثنين راتباً (EmpName و Salary) باستخدام TOP و ORDER BY.',
+        schemaTable: EXAM_EMP_TABLE_VIEW,
+        tablesMap: EXAM_EMP_TABLES_MAP,
+        expectedSql: 'SELECT TOP 2 EmpName, Salary FROM Employees ORDER BY Salary DESC;',
+        orderMatters: true,
+        explanation: 'SELECT TOP 2 EmpName, Salary FROM Employees ORDER BY Salary DESC;'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (GROUP BY + HAVING)',
+        question: 'اعرض القسم (Dept) وعدد الطلاب فيه COUNT(*) فقط للأقسام التي تحتوي على أكثر من طالبين (> 2) في جدول Students.',
+        schemaTable: EXAM_STU_TABLE_VIEW,
+        tablesMap: EXAM_STU_TABLES_MAP,
+        expectedSql: 'SELECT Dept, COUNT(*) FROM Students GROUP BY Dept HAVING COUNT(*) > 2;',
+        orderMatters: false,
+        explanation: 'SELECT Dept, COUNT(*) AS StudentCount FROM Students GROUP BY Dept HAVING COUNT(*) > 2;'
+      },
+      {
+        kind: 'sql',
+        typeLabel: 'كتابة SQL (DML)',
+        question: 'اكتب أمر UPDATE لتعديل درجة الطالب صاحب ID = 3 لتصبح 88 في جدول Students.',
+        schemaTable: EXAM_STU_TABLE_VIEW,
+        tablesMap: EXAM_STU_TABLES_MAP,
+        expectedSql: 'UPDATE Students SET Grade = 88 WHERE ID = 3;',
+        explanation: 'UPDATE Students SET Grade = 88 WHERE ID = 3;'
       }
     ]
   }
@@ -2653,14 +2994,29 @@ function renderCurrentQuestion() {
 
   const codeHtml = q.code ? renderCodeBlock(q.code, 'SQL') : '';
   const selectedAns = state.userAnswers[idx];
-
-  const optionsHtml = q.options.map((opt, optIdx) => `
-    <button type="button" class="option-btn ${selectedAns === optIdx ? 'selected' : ''}" data-opt-idx="${optIdx}">
-      ${escapeHtml(opt)}
-    </button>
-  `).join('');
-
   const qKey = `${exam.title || 'exam'}::${idx}`;
+
+  let bodyHtml = '';
+  if (q.kind === 'sql') {
+    const schemaHtml = q.schemaTable ? renderTableHtml(q.schemaTable, true) : '';
+    const sqlVal = typeof selectedAns === 'string' ? selectedAns : '';
+    bodyHtml = `
+      ${schemaHtml}
+      <textarea dir="ltr" id="examSqlEditor" class="sql-editor" spellcheck="false" placeholder="Write your SQL query here...">${escapeHtml(sqlVal)}</textarea>
+      <div class="sql-lab-actions">
+        <button type="button" id="examRunSqlBtn" class="btn-secondary">تشغيل ومعاينة الناتج ▶</button>
+      </div>
+      <div id="examSqlPreviewOut" class="sql-live-result"></div>
+    `;
+  } else {
+    const optionsHtml = q.options.map((opt, optIdx) => `
+      <button type="button" class="option-btn ${selectedAns === optIdx ? 'selected' : ''}" data-opt-idx="${optIdx}">
+        ${escapeHtml(opt)}
+      </button>
+    `).join('');
+    bodyHtml = `${codeHtml}<div class="options-list">${optionsHtml}</div>`;
+  }
+
   document.getElementById('questionCard').innerHTML = `
     <div class="neo-card-head">
       <div class="neo-head-right">
@@ -2673,18 +3029,47 @@ function renderCurrentQuestion() {
       </div>
     </div>
     <div class="neo-card-body">
-      ${codeHtml}
-      <div class="options-list">${optionsHtml}</div>
+      ${bodyHtml}
     </div>
   `;
   if (window.DB_SYNC_STARS) window.DB_SYNC_STARS();
 
-  document.querySelectorAll('#questionCard .option-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.userAnswers[idx] = Number(btn.dataset.optIdx);
-      renderCurrentQuestion();
+  if (q.kind === 'sql') {
+    const ed = document.getElementById('examSqlEditor');
+    const runBtn = document.getElementById('examRunSqlBtn');
+    const outBox = document.getElementById('examSqlPreviewOut');
+    if (ed) {
+      ed.addEventListener('input', () => { state.userAnswers[idx] = ed.value; });
+    }
+    if (runBtn && ed && outBox) {
+      runBtn.addEventListener('click', () => {
+        const raw = ed.value;
+        state.userAnswers[idx] = raw;
+        try {
+          const exec = window.DBSqlEngine.executeScript(raw, q.tablesMap);
+          const last = exec.last;
+          if (last && last.headers) {
+            outBox.innerHTML = renderTableHtml({
+              title: last.kind === 'select' ? `ناتج استعلامك (${last.rows.length} صفوف):` : `جدول ${last.table} بعد التنفيذ:`,
+              headers: last.headers,
+              rows: last.rows.map(r => r.map(v => (v === null ? 'NULL' : String(v))))
+            }, true);
+          } else {
+            outBox.innerHTML = `<div class="sql-fb ok">✓ تم تنفيذ الأمر بنجاح بدون أخطاء صيغة.</div>`;
+          }
+        } catch (err) {
+          outBox.innerHTML = `<div class="sql-fb err">✕ ${escapeHtml(err.message || 'خطأ في صيغة SQL.')}</div>`;
+        }
+      });
+    }
+  } else {
+    document.querySelectorAll('#questionCard .option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.userAnswers[idx] = Number(btn.dataset.optIdx);
+        renderCurrentQuestion();
+      });
     });
-  });
+  }
 
   document.getElementById('prevQuestionBtn').disabled = idx === 0;
   document.getElementById('nextQuestionBtn').classList.toggle('hidden', idx === total - 1);
@@ -2705,12 +3090,41 @@ function finishExam() {
   let score = 0;
 
   const reviewHtml = exam.questions.map((q, idx) => {
-    const userIdx = state.userAnswers[idx];
-    const isCorrect = userIdx === q.correctIndex;
-    if (isCorrect) score += 1;
+    let isCorrect = false;
+    let detailsHtml = '';
 
-    const userText = userIdx !== undefined ? q.options[userIdx] : 'لم يتم الإجابة';
-    const correctText = q.options[q.correctIndex];
+    if (q.kind === 'sql') {
+      const userSql = typeof state.userAnswers[idx] === 'string' ? state.userAnswers[idx] : '';
+      const graded = window.DBSqlEngine.gradeSubmission({
+        userSql,
+        expectedSql: q.expectedSql,
+        tablesMap: q.tablesMap,
+        orderMatters: q.orderMatters
+      });
+      isCorrect = graded.ok;
+      if (isCorrect) score += 1;
+
+      detailsHtml = `
+        <p><strong>إجابتك:</strong></p>
+        ${userSql.trim() ? renderCodeBlock(userSql.trim(), 'Your SQL') : '<p style="color:var(--danger);font-weight:700;">لم يتم كتابة استعلام</p>'}
+        <div class="sql-fb ${isCorrect ? 'ok' : 'err'}" style="margin-bottom:10px;">${isCorrect ? '✓ ' : '✕ '}${escapeHtml(graded.msg)}</div>
+        ${!isCorrect ? `<p><strong>الحل النموذجي:</strong></p>${renderCodeBlock(q.expectedSql, 'Expected SQL')}` : ''}
+        ${q.explanation ? `<div class="note-box">${escapeHtml(q.explanation)}</div>` : ''}
+      `;
+    } else {
+      const userIdx = state.userAnswers[idx];
+      isCorrect = userIdx === q.correctIndex;
+      if (isCorrect) score += 1;
+
+      const userText = userIdx !== undefined ? q.options[userIdx] : 'لم يتم الإجابة';
+      const correctText = q.options[q.correctIndex];
+      detailsHtml = `
+        ${q.code ? renderCodeBlock(q.code, 'SQL') : ''}
+        <p>إجابتك: <strong>${escapeHtml(userText)}</strong></p>
+        ${!isCorrect ? `<p>الإجابة الصحيحة: <strong>${escapeHtml(correctText)}</strong></p>` : ''}
+        ${q.explanation ? `<div class="note-box">${escapeHtml(q.explanation)}</div>` : ''}
+      `;
+    }
 
     return `
       <article class="neo-card ${isCorrect ? 'review-correct' : 'review-wrong'}">
@@ -2722,10 +3136,7 @@ function finishExam() {
           <span class="topic-pill">${isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}</span>
         </div>
         <div class="neo-card-body">
-          ${q.code ? renderCodeBlock(q.code, 'SQL') : ''}
-          <p>إجابتك: <strong>${escapeHtml(userText)}</strong></p>
-          ${!isCorrect ? `<p>الإجابة الصحيحة: <strong>${escapeHtml(correctText)}</strong></p>` : ''}
-          ${q.explanation ? `<div class="note-box">${escapeHtml(q.explanation)}</div>` : ''}
+          ${detailsHtml}
         </div>
       </article>
     `;

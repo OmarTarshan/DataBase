@@ -745,8 +745,7 @@ if (typeof Promise.withResolvers !== "function") {
   ];
 
   let quizPdfMode = "unsolved";
-  let quizPdfScale = "fit"; // "fit" or number
-  let quizPdfLastEffScale = 1;
+  let quizPdfZoom = 1.0; // Relative to natural 100% reading width (capped at 840px on desktop, full width on mobile)
   let quizPdfExpanded = false;
   let quizPdfPage = 1;
   let quizPdfNumPages = 0;
@@ -755,8 +754,12 @@ if (typeof Promise.withResolvers !== "function") {
   let quizPdfLastRenderedUrl = "";
   let quizPdfResizeObserver = null;
   let quizPdfResizeTimer = null;
+  let quizPdfZoomTimer = null;
+  let quizPdfPageObserver = null;
   let dbPdfJsPromise = null;
-  const dbPdfBytesCache = new Map();
+  const dbPdfDocCache = new Map();
+  const dbPdfBaseDimsCache = new Map();
+  const dbPdfActiveTasks = new Map();
   const quizAnswers = {};
 
   async function loadDbPdfJs() {
@@ -769,115 +772,205 @@ if (typeof Promise.withResolvers !== "function") {
     return dbPdfJsPromise;
   }
 
-  async function getDbPdfBytes(pdfUrl) {
-    if (dbPdfBytesCache.has(pdfUrl)) {
-      // Return a fresh copy because pdf.js may transfer/detach the buffer to its worker
-      return dbPdfBytesCache.get(pdfUrl).slice();
+  async function getDbPdfDoc(pdfUrl) {
+    if (dbPdfDocCache.has(pdfUrl)) {
+      return dbPdfDocCache.get(pdfUrl);
     }
+    const pdfjsLib = await loadDbPdfJs();
     const res = await fetch(pdfUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bytes = new Uint8Array(await res.arrayBuffer());
-    dbPdfBytesCache.set(pdfUrl, bytes);
-    return bytes.slice();
+    const loadingTask = pdfjsLib.getDocument({
+      data: bytes,
+      cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/cmaps/",
+      cMapPacked: true,
+      standardFontDataUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/standard_fonts/",
+      useSystemFonts: true
+    });
+    const pdfDoc = await loadingTask.promise;
+    dbPdfDocCache.set(pdfUrl, pdfDoc);
+    return pdfDoc;
   }
 
-  async function renderDbPdfPages(pdfUrl) {
+  function cancelAllDbPdfTasks() {
+    dbPdfActiveTasks.forEach((task) => {
+      try { task.cancel(); } catch {}
+    });
+    dbPdfActiveTasks.clear();
+  }
+
+  function computeDbPdfEffectiveScale(stage, baseWidth) {
+    const cs = window.getComputedStyle(stage);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const availW = Math.max(260, stage.clientWidth - padX - 4);
+    // Natural 100% reading width: fit screen on mobile, cap at comfortable 840px on desktop
+    const naturalW = Math.min(availW, 840);
+    const baseScale = naturalW / baseWidth;
+    return Math.min(3.0, Math.max(0.4, baseScale * quizPdfZoom));
+  }
+
+  async function renderSingleDbPdfPage(pdfDoc, pageNum, slot, effScale, seq) {
+    if (seq !== quizPdfRenderSeq) return;
+    if (slot.dataset.renderedScale === String(effScale.toFixed(3))) return;
+
+    const existing = dbPdfActiveTasks.get(pageNum);
+    if (existing) {
+      try { existing.cancel(); } catch {}
+      dbPdfActiveTasks.delete(pageNum);
+    }
+
+    try {
+      const page = await pdfDoc.getPage(pageNum);
+      if (seq !== quizPdfRenderSeq) return;
+
+      const vp = page.getViewport({ scale: effScale });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.floor(vp.width);
+      const cssH = Math.floor(vp.height);
+
+      slot.style.width = `${cssW}px`;
+      slot.style.height = `${cssH}px`;
+
+      let canvas = slot.querySelector("canvas");
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.dir = "ltr";
+        slot.insertBefore(canvas, slot.firstChild);
+      }
+
+      canvas.width = Math.floor(vp.width * dpr);
+      canvas.height = Math.floor(vp.height * dpr);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.direction = "ltr";
+      const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined;
+      const task = page.render({ canvasContext: ctx, viewport: vp, transform });
+      dbPdfActiveTasks.set(pageNum, task);
+      await task.promise;
+      dbPdfActiveTasks.delete(pageNum);
+      if (seq === quizPdfRenderSeq) {
+        slot.dataset.renderedScale = String(effScale.toFixed(3));
+      }
+    } catch (err) {
+      if (err && err.name !== "RenderingCancelledException") {
+        // ignore transient errors
+      }
+    }
+  }
+
+  async function renderDbPdfPages(pdfUrl, preserveScroll = false) {
     const stage = document.getElementById("dbPdfStage");
     const pageLabel = document.getElementById("dbPdfPageLabel");
     const zoomLabel = document.getElementById("dbPdfZoomLabel");
     if (!stage) return;
 
-    // Defer rendering until the stage is actually visible and laid out (clientWidth > 0)
-    // so we never render at a shrunken fallback width while #tab-quiz is display:none.
     const stageWidth = stage.clientWidth;
-    if (stageWidth < 100) {
-      return;
-    }
+    if (stageWidth < 100) return;
+
+    // Capture exact scroll ratio BEFORE resizing so zooming never jumps pages
+    const prevRatio = preserveScroll && stage.scrollHeight > 0
+      ? (stage.scrollTop + stage.clientHeight * 0.25) / stage.scrollHeight
+      : 0;
 
     const seq = ++quizPdfRenderSeq;
+    const isSameDoc = quizPdfLastRenderedUrl === pdfUrl && stage.querySelectorAll(".db-pdf-page-slot").length > 0;
     quizPdfLastRenderedWidth = stageWidth;
     quizPdfLastRenderedUrl = pdfUrl;
 
     if (zoomLabel) {
-      zoomLabel.textContent = quizPdfScale === "fit" ? "ملاءمة" : `${Math.round(quizPdfScale * 100)}%`;
+      zoomLabel.textContent = `${Math.round(quizPdfZoom * 100)}%`;
     }
-    stage.innerHTML = `<div class="db-pdf-loading">جاري تحميل صفحات الـ PDF...</div>`;
-    if (pageLabel) pageLabel.textContent = "— / —";
+
+    cancelAllDbPdfTasks();
+    if (quizPdfPageObserver) {
+      quizPdfPageObserver.disconnect();
+      quizPdfPageObserver = null;
+    }
+
+    if (!isSameDoc) {
+      stage.innerHTML = `<div class="db-pdf-loading">جاري تحميل صفحات الـ PDF...</div>`;
+      if (pageLabel) pageLabel.textContent = "— / —";
+    }
 
     try {
-      const pdfjsLib = await loadDbPdfJs();
+      const pdfDoc = await getDbPdfDoc(pdfUrl);
       if (seq !== quizPdfRenderSeq) return;
-
-      const bytes = await getDbPdfBytes(pdfUrl);
-      if (seq !== quizPdfRenderSeq) return;
-
-      const loadingTask = pdfjsLib.getDocument({
-        data: bytes,
-        cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/cmaps/",
-        cMapPacked: true,
-        standardFontDataUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/standard_fonts/",
-        useSystemFonts: true
-      });
-      const pdfDoc = await loadingTask.promise;
-      if (seq !== quizPdfRenderSeq) {
-        pdfDoc.destroy();
-        return;
-      }
 
       quizPdfNumPages = pdfDoc.numPages;
-      quizPdfPage = 1;
-      if (pageLabel) pageLabel.textContent = `1 / ${quizPdfNumPages}`;
-      stage.innerHTML = "";
-      stage.scrollTop = 0;
+      if (!isSameDoc) quizPdfPage = 1;
+      if (pageLabel) pageLabel.textContent = `${quizPdfPage} / ${quizPdfNumPages}`;
 
-      // Measure actual inner width (excluding horizontal padding and scrollbar slack)
-      const cs = window.getComputedStyle(stage);
-      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      const availW = Math.max(280, stage.clientWidth - padX - 4);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      for (let p = 1; p <= pdfDoc.numPages; p++) {
-        if (seq !== quizPdfRenderSeq) break;
-        const page = await pdfDoc.getPage(p);
-        if (seq !== quizPdfRenderSeq) break;
-
-        const baseVp = page.getViewport({ scale: 1 });
-        const effScale = quizPdfScale === "fit"
-          ? Math.min(2.5, Math.max(0.5, availW / baseVp.width))
-          : quizPdfScale;
-        if (p === 1) {
-          quizPdfLastEffScale = effScale;
-          if (zoomLabel && quizPdfScale === "fit") {
-            zoomLabel.textContent = `ملاءمة (${Math.round(effScale * 100)}%)`;
-          }
+      // Cache base page dimensions (scale 1) once per PDF URL for instant synchronous slot sizing
+      let baseDims = dbPdfBaseDimsCache.get(pdfUrl);
+      if (!baseDims) {
+        baseDims = [];
+        const p1 = await pdfDoc.getPage(1);
+        const vp1 = p1.getViewport({ scale: 1 });
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          baseDims.push({ width: vp1.width, height: vp1.height });
         }
-        const vp = page.getViewport({ scale: effScale });
+        dbPdfBaseDimsCache.set(pdfUrl, baseDims);
+      }
+      if (seq !== quizPdfRenderSeq) return;
 
-        const slot = document.createElement("div");
-        slot.className = "db-pdf-page-slot";
-        slot.dataset.page = String(p);
+      const effScale = computeDbPdfEffectiveScale(stage, baseDims[0].width);
 
-        const canvas = document.createElement("canvas");
-        canvas.dir = "ltr";
-        canvas.width = Math.floor(vp.width * dpr);
-        canvas.height = Math.floor(vp.height * dpr);
-        canvas.style.width = `${Math.floor(vp.width)}px`;
-        canvas.style.height = `${Math.floor(vp.height)}px`;
-
-        const badge = document.createElement("span");
-        badge.className = "db-pdf-page-num";
-        badge.textContent = String(p);
-
-        slot.appendChild(canvas);
-        slot.appendChild(badge);
-        stage.appendChild(slot);
-
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
-          ctx.direction = "ltr";
-          const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined;
-          await page.render({ canvasContext: ctx, viewport: vp, transform }).promise;
+      // Synchronously create or resize all page slots so scrollHeight is immediately accurate
+      let slots = Array.from(stage.querySelectorAll(".db-pdf-page-slot"));
+      if (!isSameDoc || slots.length !== pdfDoc.numPages) {
+        stage.innerHTML = "";
+        slots = [];
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          const slot = document.createElement("div");
+          slot.className = "db-pdf-page-slot";
+          slot.dataset.page = String(p);
+          const badge = document.createElement("span");
+          badge.className = "db-pdf-page-num";
+          badge.textContent = String(p);
+          slot.appendChild(badge);
+          stage.appendChild(slot);
+          slots.push(slot);
         }
+      }
+
+      slots.forEach((slot, idx) => {
+        const d = baseDims[idx] || baseDims[0];
+        const cssW = Math.floor(d.width * effScale);
+        const cssH = Math.floor(d.height * effScale);
+        slot.style.width = `${cssW}px`;
+        slot.style.height = `${cssH}px`;
+        const c = slot.querySelector("canvas");
+        if (c) {
+          c.style.width = `${cssW}px`;
+          c.style.height = `${cssH}px`;
+        }
+        slot.dataset.renderedScale = "";
+      });
+
+      // Restore exact scroll anchor synchronously after slot resize (zero page jumping!)
+      if (preserveScroll && prevRatio > 0) {
+        stage.scrollTop = Math.max(0, prevRatio * stage.scrollHeight - stage.clientHeight * 0.25);
+      } else if (!isSameDoc) {
+        stage.scrollTop = 0;
+      }
+
+      // Lazy-render only visible pages + buffer via IntersectionObserver
+      if (typeof IntersectionObserver !== "undefined") {
+        quizPdfPageObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const slot = entry.target;
+              const pNum = Number(slot.dataset.page);
+              renderSingleDbPdfPage(pdfDoc, pNum, slot, effScale, seq);
+            }
+          });
+        }, { root: stage, rootMargin: "420px 0px" });
+        slots.forEach((slot) => quizPdfPageObserver.observe(slot));
+      } else {
+        slots.forEach((slot) => renderSingleDbPdfPage(pdfDoc, Number(slot.dataset.page), slot, effScale, seq));
       }
     } catch {
       if (seq !== quizPdfRenderSeq) return;
@@ -951,8 +1044,8 @@ if (typeof Promise.withResolvers !== "function") {
 
                 <div class="db-pdf-pill-group">
                   <button type="button" class="db-pdf-pill-btn" id="dbPdfZoomOut" title="تصغير">−</button>
-                  <button type="button" class="db-pdf-pill-btn db-pdf-zoom-fit" id="dbPdfZoomFit" title="ملاءمة العرض">
-                    <span id="dbPdfZoomLabel">${quizPdfScale === "fit" ? "ملاءمة" : `${Math.round(quizPdfScale * 100)}%`}</span>
+                  <button type="button" class="db-pdf-pill-btn db-pdf-zoom-fit" id="dbPdfZoomFit" title="إعادة للحجم الطبيعي 100%">
+                    <span id="dbPdfZoomLabel">${Math.round(quizPdfZoom * 100)}%</span>
                   </button>
                   <button type="button" class="db-pdf-pill-btn" id="dbPdfZoomIn" title="تكبير">+</button>
                 </div>
@@ -1009,24 +1102,21 @@ if (typeof Promise.withResolvers !== "function") {
       </div>
     `;
 
+    const schedulePdfZoom = (nextZoom) => {
+      quizPdfZoom = Math.min(2.0, Math.max(0.5, +nextZoom.toFixed(2)));
+      const lbl = document.getElementById("dbPdfZoomLabel");
+      if (lbl) lbl.textContent = `${Math.round(quizPdfZoom * 100)}%`;
+      clearTimeout(quizPdfZoomTimer);
+      quizPdfZoomTimer = setTimeout(() => renderDbPdfPages(pdfBase, true), 65);
+    };
+
     document.getElementById("quizShowUnsolved").addEventListener("click", () => { quizPdfMode = "unsolved"; renderPracticeQuizSection(); });
     document.getElementById("quizShowSolved").addEventListener("click", () => { quizPdfMode = "solved"; renderPracticeQuizSection(); });
     document.getElementById("dbPdfPrev").addEventListener("click", () => jumpDbPdfPage(quizPdfPage - 1));
     document.getElementById("dbPdfNext").addEventListener("click", () => jumpDbPdfPage(quizPdfPage + 1));
-    document.getElementById("dbPdfZoomOut").addEventListener("click", () => {
-      const base = typeof quizPdfScale === "number" ? quizPdfScale : quizPdfLastEffScale;
-      quizPdfScale = Math.max(0.5, +(base - 0.2).toFixed(2));
-      renderDbPdfPages(pdfBase);
-    });
-    document.getElementById("dbPdfZoomIn").addEventListener("click", () => {
-      const base = typeof quizPdfScale === "number" ? quizPdfScale : quizPdfLastEffScale;
-      quizPdfScale = Math.min(2.6, +(base + 0.2).toFixed(2));
-      renderDbPdfPages(pdfBase);
-    });
-    document.getElementById("dbPdfZoomFit").addEventListener("click", () => {
-      quizPdfScale = "fit";
-      renderDbPdfPages(pdfBase);
-    });
+    document.getElementById("dbPdfZoomOut").addEventListener("click", () => schedulePdfZoom(quizPdfZoom - 0.15));
+    document.getElementById("dbPdfZoomIn").addEventListener("click", () => schedulePdfZoom(quizPdfZoom + 0.15));
+    document.getElementById("dbPdfZoomFit").addEventListener("click", () => schedulePdfZoom(1.0));
     document.getElementById("dbPdfExpand").addEventListener("click", () => {
       quizPdfExpanded = !quizPdfExpanded;
       renderPracticeQuizSection();
@@ -1057,11 +1147,11 @@ if (typeof Promise.withResolvers !== "function") {
         quizPdfResizeObserver = new ResizeObserver(() => {
           const w = stage.clientWidth;
           if (w < 100) return;
-          const needsInitial = quizPdfLastRenderedUrl !== pdfBase || stage.querySelectorAll("canvas").length === 0;
+          const needsInitial = quizPdfLastRenderedUrl !== pdfBase || stage.querySelectorAll(".db-pdf-page-slot").length === 0;
           const widthChanged = Math.abs(w - quizPdfLastRenderedWidth) > 24;
-          if (needsInitial || (quizPdfScale === "fit" && widthChanged)) {
+          if (needsInitial || widthChanged) {
             clearTimeout(quizPdfResizeTimer);
-            quizPdfResizeTimer = setTimeout(() => renderDbPdfPages(pdfBase), 100);
+            quizPdfResizeTimer = setTimeout(() => renderDbPdfPages(pdfBase, !needsInitial), 100);
           }
         });
         quizPdfResizeObserver.observe(stage);
