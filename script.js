@@ -1871,7 +1871,7 @@ window.EXAMS_DATA = [
     ]
   },
   {
-    title: 'امتحان 3: أوامر الـ SQL (DDL & DML & Constraints — هجين)',
+    title: 'امتحان 3: أوامر الـ SQL (DDL & DML & Constraints)',
     description: '16 سؤالاً (12 اختياري وتوقع كود + 4 أسئلة كتابة أوامر DDL/DML حية مع تصحيح تلقائي).',
     questions: [
       {
@@ -2026,8 +2026,8 @@ SET Salary = 5000;`,
     ]
   },
   {
-    title: 'امتحان 4: الامتحان النهائي الشامل (28 سؤالاً — هجين MCQ + SQL)',
-    description: 'محاكاة كاملة للامتحان النهائي (21 سؤالاً نظرياً و Mapping و DDL/DML و SELECT + 7 أسئلة كتابة SQL حية بدون JOIN).',
+    title: 'امتحان 4: الامتحان الشامل (SELECT + المنهج بالكامل)',
+    description: '28 سؤالاً تحاكي الاختبار النهائي: 21 سؤالاً شاملاً لكل أقسام المنهج + 7 أسئلة كتابة SQL حية بدون JOIN.',
     questions: [
       {
         typeLabel: 'اختيار من متعدد',
