@@ -1174,7 +1174,7 @@ if (typeof Promise.withResolvers !== "function") {
       id: "master",
       accent: "accent-teal",
       badge: "MASTER PDF · 8P",
-      title: "ملزمة المراجعة النهائية الشاملة لمنهج IT 205 (ليلة الامتحان)",
+      title: "الملخص الشامل للمراجعة النهائية لمنهج IT 205 (PDF)",
       subtitle: "تجمع الوحدات الأربع (النظري وERD، قواعد Mapping السبع، DDL/DML، واستعلامات SELECT) مع الرسومات التوضيحية وأسئلة الامتحان.",
       url: "pdfs/IT205_Master_Full_Course_Revision_AR.pdf",
       filename: "IT205_Master_Full_Course_Revision_AR.pdf"
@@ -1184,7 +1184,7 @@ if (typeof Promise.withResolvers !== "function") {
       id: "theory",
       accent: "accent-blue",
       badge: "UNIT 01 · 4P",
-      title: "ملزمة الوحدة الأولى — الأساسيات النظرية ومخطط ERD (PDF)",
+      title: "ملخص الوحدة الأولى — الأساسيات النظرية ومخطط ERD (PDF)",
       subtitle: "معمارية DBMS وThree-Schema، أنواع المفاتيح، رموز ERD والتعددية والمشاركة + بنك أسئلة إنجليزي محلول.",
       url: "pdfs/IT205_01_Theory_and_ERD_Summary_AR.pdf",
       filename: "IT205_01_Theory_and_ERD_Summary_AR.pdf"
@@ -1194,7 +1194,7 @@ if (typeof Promise.withResolvers !== "function") {
       id: "mapping",
       accent: "accent-green",
       badge: "UNIT 02 · 4P",
-      title: "ملزمة الوحدة الثانية — القواعد السبع للـ Mapping (PDF)",
+      title: "ملخص الوحدة الثانية — القواعد السبع للـ Mapping (PDF)",
       subtitle: "تحويل الكيانات القوية والضعيفة والصفات وعلاقات 1:1 و1:N وM:N والذاتية + جدول حسم عدد الجداول وSchema كامل.",
       url: "pdfs/IT205_02_ERD_Mapping_Rules_Summary_AR.pdf",
       filename: "IT205_02_ERD_Mapping_Rules_Summary_AR.pdf"
@@ -1204,7 +1204,7 @@ if (typeof Promise.withResolvers !== "function") {
       id: "sql",
       accent: "accent-amber",
       badge: "UNIT 03 · 4P",
-      title: "ملزمة الوحدة الثالثة — أوامر SQL DDL & DML والقيود (PDF)",
+      title: "ملخص الوحدة الثالثة — أوامر SQL DDL & DML والقيود (PDF)",
       subtitle: "CREATE / ALTER / DROP / TRUNCATE، القيود الستة وIDENTITY، وأوامر INSERT / UPDATE / DELETE وTransactions.",
       url: "pdfs/IT205_03_SQL_DDL_and_DML_Summary_AR.pdf",
       filename: "IT205_03_SQL_DDL_and_DML_Summary_AR.pdf"
@@ -1214,7 +1214,7 @@ if (typeof Promise.withResolvers !== "function") {
       id: "select",
       accent: "accent-purple",
       badge: "UNIT 04 · 4P",
-      title: "ملزمة الوحدة الرابعة — استعلامات SELECT و GROUP BY (PDF)",
+      title: "ملخص الوحدة الرابعة — استعلامات SELECT و GROUP BY (PDF)",
       subtitle: "ترتيب التنفيذ المنطقي، معاملات WHERE وLIKE وIS NULL، الترتيب وTOP، الدوال التجميعية وGROUP BY / HAVING.",
       url: "pdfs/IT205_04_SQL_SELECT_Queries_Summary_AR.pdf",
       filename: "IT205_04_SQL_SELECT_Queries_Summary_AR.pdf"
@@ -1359,7 +1359,7 @@ if (typeof Promise.withResolvers !== "function") {
       cancelTasks();
       if (pageObs) { pageObs.disconnect(); pageObs = null; }
       if (!hasSlots) {
-        stageEl.innerHTML = `<div class="db-pdf-loading">جاري تحميل صفحات الملزمة...</div>`;
+        stageEl.innerHTML = `<div class="db-pdf-loading">جاري تحميل صفحات الملخص...</div>`;
         if (pageLbl) pageLbl.textContent = "— / —";
       }
 
