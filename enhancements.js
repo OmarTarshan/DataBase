@@ -1167,8 +1167,348 @@ if (typeof Promise.withResolvers !== "function") {
     renderDbPdfPages(pdfBase);
   }
 
+  /* ---------- 8. UNIT & MASTER STUDY-BOOKLET PDF BARS (100%-Width Inline pdf.js) ---------- */
+  const STUDY_BOOKLET_CONFIGS = [
+    {
+      mountId: "masterPdfMount",
+      id: "master",
+      accent: "accent-teal",
+      badge: "MASTER PDF · 8P",
+      title: "ملزمة المراجعة النهائية الشاملة لمنهج IT 205 (ليلة الامتحان)",
+      subtitle: "تجمع الوحدات الأربع (النظري وERD، قواعد Mapping السبع، DDL/DML، واستعلامات SELECT) مع الرسومات التوضيحية وأسئلة الامتحان.",
+      url: "pdfs/IT205_Master_Full_Course_Revision_AR.pdf",
+      filename: "IT205_Master_Full_Course_Revision_AR.pdf"
+    },
+    {
+      mountId: "theoryPdfMount",
+      id: "theory",
+      accent: "accent-blue",
+      badge: "UNIT 01 · 4P",
+      title: "ملزمة الوحدة الأولى — الأساسيات النظرية ومخطط ERD (PDF)",
+      subtitle: "معمارية DBMS وThree-Schema، أنواع المفاتيح، رموز ERD والتعددية والمشاركة + بنك أسئلة إنجليزي محلول.",
+      url: "pdfs/IT205_01_Theory_and_ERD_Summary_AR.pdf",
+      filename: "IT205_01_Theory_and_ERD_Summary_AR.pdf"
+    },
+    {
+      mountId: "mappingPdfMount",
+      id: "mapping",
+      accent: "accent-green",
+      badge: "UNIT 02 · 4P",
+      title: "ملزمة الوحدة الثانية — القواعد السبع للـ Mapping (PDF)",
+      subtitle: "تحويل الكيانات القوية والضعيفة والصفات وعلاقات 1:1 و1:N وM:N والذاتية + جدول حسم عدد الجداول وSchema كامل.",
+      url: "pdfs/IT205_02_ERD_Mapping_Rules_Summary_AR.pdf",
+      filename: "IT205_02_ERD_Mapping_Rules_Summary_AR.pdf"
+    },
+    {
+      mountId: "sqlPdfMount",
+      id: "sql",
+      accent: "accent-amber",
+      badge: "UNIT 03 · 4P",
+      title: "ملزمة الوحدة الثالثة — أوامر SQL DDL & DML والقيود (PDF)",
+      subtitle: "CREATE / ALTER / DROP / TRUNCATE، القيود الستة وIDENTITY، وأوامر INSERT / UPDATE / DELETE وTransactions.",
+      url: "pdfs/IT205_03_SQL_DDL_and_DML_Summary_AR.pdf",
+      filename: "IT205_03_SQL_DDL_and_DML_Summary_AR.pdf"
+    },
+    {
+      mountId: "selectPdfMount",
+      id: "select",
+      accent: "accent-purple",
+      badge: "UNIT 04 · 4P",
+      title: "ملزمة الوحدة الرابعة — استعلامات SELECT و GROUP BY (PDF)",
+      subtitle: "ترتيب التنفيذ المنطقي، معاملات WHERE وLIKE وIS NULL، الترتيب وTOP، الدوال التجميعية وGROUP BY / HAVING.",
+      url: "pdfs/IT205_04_SQL_SELECT_Queries_Summary_AR.pdf",
+      filename: "IT205_04_SQL_SELECT_Queries_Summary_AR.pdf"
+    }
+  ];
+
+  function mountStudyPdfBar(cfg) {
+    const mount = document.getElementById(cfg.mountId);
+    if (!mount) return;
+
+    let isOpen = false;
+    let isFullscreen = false;
+    let zoom = 1.0;
+    let curPage = 1;
+    let numPages = 0;
+    let renderSeq = 0;
+    let lastWidth = 0;
+    let resizeObs = null;
+    let pageObs = null;
+    let resizeTimer = null;
+    let zoomTimer = null;
+    const activeTasks = new Map();
+
+    mount.innerHTML = `
+      <div class="study-pdf-bar ${cfg.accent}" id="spb-${cfg.id}">
+        <div class="study-pdf-bar-head">
+          <div class="study-pdf-bar-info">
+            <span class="study-pdf-badge" dir="ltr">${escapeHtml(cfg.badge)}</span>
+            <div class="study-pdf-bar-text">
+              <h3>${escapeHtml(cfg.title)}</h3>
+              <p>${escapeHtml(cfg.subtitle)}</p>
+            </div>
+          </div>
+          <div class="study-pdf-bar-actions">
+            <button type="button" class="btn-primary" id="spb-toggle-${cfg.id}">👁️ معاينة داخل الصفحة</button>
+            <a href="${cfg.url}" target="_blank" rel="noopener noreferrer" class="btn-secondary">↗ فتح في تبويب جديد</a>
+            <a href="${cfg.url}" download="${cfg.filename}" class="btn-secondary">⬇ تحميل PDF</a>
+          </div>
+        </div>
+        <div class="study-pdf-preview-wrap hidden" id="spb-wrap-${cfg.id}">
+          <div class="db-pdf-viewer" id="spb-shell-${cfg.id}">
+            <div class="db-pdf-toolbar">
+              <strong class="db-pdf-title">${escapeHtml(cfg.title)}</strong>
+              <div class="db-pdf-controls">
+                <div class="db-pdf-pill-group">
+                  <button type="button" class="db-pdf-pill-btn" id="spb-prev-${cfg.id}" title="الصفحة السابقة">›</button>
+                  <span class="db-pdf-pill-label" id="spb-page-${cfg.id}" dir="ltr">— / —</span>
+                  <button type="button" class="db-pdf-pill-btn" id="spb-next-${cfg.id}" title="الصفحة التالية">‹</button>
+                </div>
+                <div class="db-pdf-pill-group">
+                  <button type="button" class="db-pdf-pill-btn" id="spb-zout-${cfg.id}" title="تصغير">−</button>
+                  <button type="button" class="db-pdf-pill-btn db-pdf-zoom-fit" id="spb-zfit-${cfg.id}" title="100%">
+                    <span id="spb-zlabel-${cfg.id}">100%</span>
+                  </button>
+                  <button type="button" class="db-pdf-pill-btn" id="spb-zin-${cfg.id}" title="تكبير">+</button>
+                </div>
+                <button type="button" class="btn-secondary db-pdf-action-btn" id="spb-exp-${cfg.id}">⛶ توسيع</button>
+              </div>
+              <div class="db-pdf-links">
+                <a href="${cfg.url}" target="_blank" rel="noopener noreferrer" class="btn-secondary db-pdf-action-btn" style="text-decoration:none;">↗ فتح في تبويب جديد</a>
+                <a href="${cfg.url}" download="${cfg.filename}" class="btn-primary db-pdf-action-btn" style="text-decoration:none;">⬇ تحميل</a>
+              </div>
+            </div>
+            <div class="db-pdf-stage" id="spb-stage-${cfg.id}" dir="ltr"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const barEl = document.getElementById(`spb-${cfg.id}`);
+    const toggleBtn = document.getElementById(`spb-toggle-${cfg.id}`);
+    const wrapEl = document.getElementById(`spb-wrap-${cfg.id}`);
+    const shellEl = document.getElementById(`spb-shell-${cfg.id}`);
+    const stageEl = document.getElementById(`spb-stage-${cfg.id}`);
+    const pageLbl = document.getElementById(`spb-page-${cfg.id}`);
+    const zLbl = document.getElementById(`spb-zlabel-${cfg.id}`);
+    const expBtn = document.getElementById(`spb-exp-${cfg.id}`);
+
+    function cancelTasks() {
+      activeTasks.forEach((t) => { try { t.cancel(); } catch {} });
+      activeTasks.clear();
+    }
+
+    function computeScale(baseWidth) {
+      const cs = window.getComputedStyle(stageEl);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const availW = Math.max(260, stageEl.clientWidth - padX - 8);
+      return Math.min(3.5, Math.max(0.4, (availW / baseWidth) * zoom));
+    }
+
+    async function renderPageSlot(pdfDoc, pNum, slot, effScale, seq) {
+      if (seq !== renderSeq) return;
+      if (slot.dataset.renderedScale === String(effScale.toFixed(3))) return;
+      const existing = activeTasks.get(pNum);
+      if (existing) { try { existing.cancel(); } catch {} activeTasks.delete(pNum); }
+      try {
+        const page = await pdfDoc.getPage(pNum);
+        if (seq !== renderSeq) return;
+        const vp = page.getViewport({ scale: effScale });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssW = Math.floor(vp.width);
+        const cssH = Math.floor(vp.height);
+        slot.style.width = `${cssW}px`;
+        slot.style.height = `${cssH}px`;
+        let canvas = slot.querySelector("canvas");
+        if (!canvas) {
+          canvas = document.createElement("canvas");
+          canvas.dir = "ltr";
+          slot.insertBefore(canvas, slot.firstChild);
+        }
+        canvas.width = Math.floor(vp.width * dpr);
+        canvas.height = Math.floor(vp.height * dpr);
+        canvas.style.width = `${cssW}px`;
+        canvas.style.height = `${cssH}px`;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.direction = "ltr";
+        const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined;
+        const task = page.render({ canvasContext: ctx, viewport: vp, transform });
+        activeTasks.set(pNum, task);
+        await task.promise;
+        activeTasks.delete(pNum);
+        if (seq === renderSeq) slot.dataset.renderedScale = String(effScale.toFixed(3));
+      } catch (err) {
+        if (err && err.name !== "RenderingCancelledException") { /* ignore */ }
+      }
+    }
+
+    async function renderAllPages(preserveScroll = false) {
+      if (!isOpen || !stageEl) return;
+      const w = stageEl.clientWidth;
+      if (w < 100) return;
+
+      const prevRatio = preserveScroll && stageEl.scrollHeight > 0
+        ? (stageEl.scrollTop + stageEl.clientHeight * 0.25) / stageEl.scrollHeight
+        : 0;
+      const seq = ++renderSeq;
+      const hasSlots = stageEl.querySelectorAll(".db-pdf-page-slot").length > 0;
+      lastWidth = w;
+      if (zLbl) zLbl.textContent = `${Math.round(zoom * 100)}%`;
+
+      cancelTasks();
+      if (pageObs) { pageObs.disconnect(); pageObs = null; }
+      if (!hasSlots) {
+        stageEl.innerHTML = `<div class="db-pdf-loading">جاري تحميل صفحات الملزمة...</div>`;
+        if (pageLbl) pageLbl.textContent = "— / —";
+      }
+
+      try {
+        const pdfDoc = await getDbPdfDoc(cfg.url);
+        if (seq !== renderSeq) return;
+        numPages = pdfDoc.numPages;
+        if (!hasSlots) curPage = 1;
+        if (pageLbl) pageLbl.textContent = `${curPage} / ${numPages}`;
+
+        let baseDims = dbPdfBaseDimsCache.get(cfg.url);
+        if (!baseDims) {
+          baseDims = [];
+          const p1 = await pdfDoc.getPage(1);
+          const vp1 = p1.getViewport({ scale: 1 });
+          for (let p = 1; p <= pdfDoc.numPages; p++) {
+            baseDims.push({ width: vp1.width, height: vp1.height });
+          }
+          dbPdfBaseDimsCache.set(cfg.url, baseDims);
+        }
+        if (seq !== renderSeq) return;
+
+        const effScale = computeScale(baseDims[0].width);
+        let slots = Array.from(stageEl.querySelectorAll(".db-pdf-page-slot"));
+        if (!hasSlots || slots.length !== pdfDoc.numPages) {
+          stageEl.innerHTML = "";
+          slots = [];
+          for (let p = 1; p <= pdfDoc.numPages; p++) {
+            const slot = document.createElement("div");
+            slot.className = "db-pdf-page-slot";
+            slot.dataset.page = String(p);
+            const badge = document.createElement("span");
+            badge.className = "db-pdf-page-num";
+            badge.textContent = String(p);
+            slot.appendChild(badge);
+            stageEl.appendChild(slot);
+            slots.push(slot);
+          }
+        }
+        slots.forEach((slot, idx) => {
+          const d = baseDims[idx] || baseDims[0];
+          const cssW = Math.floor(d.width * effScale);
+          const cssH = Math.floor(d.height * effScale);
+          slot.style.width = `${cssW}px`;
+          slot.style.height = `${cssH}px`;
+          const c = slot.querySelector("canvas");
+          if (c) { c.style.width = `${cssW}px`; c.style.height = `${cssH}px`; }
+          slot.dataset.renderedScale = "";
+        });
+
+        if (preserveScroll && prevRatio > 0) {
+          stageEl.scrollTop = Math.max(0, prevRatio * stageEl.scrollHeight - stageEl.clientHeight * 0.25);
+        } else if (!hasSlots) {
+          stageEl.scrollTop = 0;
+        }
+
+        if (typeof IntersectionObserver !== "undefined") {
+          pageObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const slot = entry.target;
+                renderPageSlot(pdfDoc, Number(slot.dataset.page), slot, effScale, seq);
+              }
+            });
+          }, { root: stageEl, rootMargin: "420px 0px" });
+          slots.forEach((s) => pageObs.observe(s));
+        } else {
+          slots.forEach((s) => renderPageSlot(pdfDoc, Number(s.dataset.page), s, effScale, seq));
+        }
+      } catch {
+        if (seq !== renderSeq) return;
+        stageEl.innerHTML = `<div class="db-pdf-error">تعذّر عرض الملف مباشرة داخل الصفحة. استخدم زر «فتح في تبويب جديد» أو «تحميل» أعلاه.</div>`;
+      }
+    }
+
+    function jumpPage(target) {
+      if (!numPages) return;
+      const clamped = Math.max(1, Math.min(numPages, target));
+      curPage = clamped;
+      if (pageLbl) pageLbl.textContent = `${clamped} / ${numPages}`;
+      const el = stageEl.querySelector(`[data-page="${clamped}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function scheduleZoom(nextZoom) {
+      zoom = Math.min(2.0, Math.max(0.5, +nextZoom.toFixed(2)));
+      if (zLbl) zLbl.textContent = `${Math.round(zoom * 100)}%`;
+      clearTimeout(zoomTimer);
+      zoomTimer = setTimeout(() => renderAllPages(true), 65);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      isOpen = !isOpen;
+      barEl.classList.toggle("is-open", isOpen);
+      wrapEl.classList.toggle("hidden", !isOpen);
+      toggleBtn.textContent = isOpen ? "✕ إخفاء المعاينة" : "👁️ معاينة داخل الصفحة";
+      if (isOpen) {
+        requestAnimationFrame(() => renderAllPages(false));
+      } else {
+        isFullscreen = false;
+        shellEl.classList.remove("is-fullscreen");
+        expBtn.textContent = "⛶ توسيع";
+      }
+    });
+
+    document.getElementById(`spb-prev-${cfg.id}`).addEventListener("click", () => jumpPage(curPage - 1));
+    document.getElementById(`spb-next-${cfg.id}`).addEventListener("click", () => jumpPage(curPage + 1));
+    document.getElementById(`spb-zout-${cfg.id}`).addEventListener("click", () => scheduleZoom(zoom - 0.15));
+    document.getElementById(`spb-zin-${cfg.id}`).addEventListener("click", () => scheduleZoom(zoom + 0.15));
+    document.getElementById(`spb-zfit-${cfg.id}`).addEventListener("click", () => scheduleZoom(1.0));
+    expBtn.addEventListener("click", () => {
+      isFullscreen = !isFullscreen;
+      shellEl.classList.toggle("is-fullscreen", isFullscreen);
+      expBtn.textContent = isFullscreen ? "✕ تصغير" : "⛶ توسيع";
+      setTimeout(() => renderAllPages(true), 60);
+    });
+
+    stageEl.addEventListener("scroll", () => {
+      if (!numPages) return;
+      const midY = stageEl.scrollTop + stageEl.clientHeight * 0.35;
+      let best = 1, bestDist = Infinity;
+      stageEl.querySelectorAll(".db-pdf-page-slot").forEach((el) => {
+        const dist = Math.abs(el.offsetTop + el.offsetHeight * 0.4 - midY);
+        if (dist < bestDist) { bestDist = dist; best = Number(el.dataset.page); }
+      });
+      if (best !== curPage) {
+        curPage = best;
+        if (pageLbl) pageLbl.textContent = `${best} / ${numPages}`;
+      }
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObs = new ResizeObserver(() => {
+        if (!isOpen) return;
+        const w = stageEl.clientWidth;
+        if (w < 100) return;
+        const needsInit = stageEl.querySelectorAll(".db-pdf-page-slot").length === 0;
+        if (needsInit || Math.abs(w - lastWidth) > 24) {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => renderAllPages(!needsInit), 100);
+        }
+      });
+      resizeObs.observe(stageEl);
+    }
+  }
+
   // Initial render
   renderOverviewCards();
+  STUDY_BOOKLET_CONFIGS.forEach(mountStudyPdfBar);
   renderDbFlashcards();
   renderSqlLab();
   renderPracticeQuizSection();
