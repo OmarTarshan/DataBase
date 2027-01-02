@@ -1,8 +1,3 @@
-/* ==========================================================================
-   IT205 Unified T-SQL Parser, Sandbox Executor & Concept-Driven Grader
-   Strictly scoped to IT205 curriculum (NO JOIN).
-   Works in both browser (window.DBSqlEngine) and Node.js (module.exports).
-   ========================================================================== */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -12,13 +7,6 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  /* ---------- 1. STRING-SAFE PREPROCESSING & TOKEN UTILITIES ---------- */
-
-  /**
-   * Strips SQL comments (-- and /* *\/) outside string literals,
-   * splits multi-statement input on semicolons outside quotes,
-   * and normalizes whitespace outside string literals.
-   */
   function splitSqlStatements(rawSql) {
     if (typeof rawSql !== 'string') return [];
     let out = '';
@@ -63,7 +51,6 @@
         continue;
       }
 
-      // Line comment: -- ...
       if (ch === '-' && next === '-') {
         i += 2;
         while (i < n && rawSql[i] !== '\n') i++;
@@ -71,7 +58,6 @@
         continue;
       }
 
-      // Block comment: /* ... */
       if (ch === '/' && next === '*') {
         i += 2;
         while (i < n - 1 && !(rawSql[i] === '*' && rawSql[i + 1] === '/')) i++;
@@ -84,7 +70,6 @@
       i++;
     }
 
-    // Split on ';' outside quotes
     const stmts = [];
     let cur = '';
     inSingle = false;
@@ -110,10 +95,6 @@
     return stmts;
   }
 
-  /**
-   * Collapses whitespace runs to single spaces outside string literals,
-   * while preserving exact string literal contents.
-   */
   function collapseSpacesOutsideQuotes(str) {
     let res = '';
     let inSingle = false;
@@ -164,9 +145,6 @@
     return res.trim();
   }
 
-  /**
-   * Splits a string by a delimiter character (e.g. ',') at paren depth 0 and outside quotes.
-   */
   function splitTopLevel(str, delim) {
     const parts = [];
     let cur = '';
@@ -199,10 +177,6 @@
     return parts.filter(p => p.length > 0);
   }
 
-  /**
-   * Splits a condition string by a keyword ('AND' or 'OR') at paren depth 0 and outside quotes.
-   * Respects BETWEEN ... AND ... so the AND inside BETWEEN is not treated as a boolean split.
-   */
   function splitByLogicalOp(expr, opWord) {
     const parts = [];
     let cur = '';
@@ -307,9 +281,6 @@
     return t;
   }
 
-  /**
-   * Evaluates a scalar expression against a row (column, literal, or simple arithmetic like Salary + 500).
-   */
   function evalScalarExpr(expr, row, cols) {
     const s = stripOuterParens(expr);
     if (/^NULL$/i.test(s)) return null;
@@ -317,7 +288,6 @@
     if (/^"(.*)"$/.test(s)) return s.slice(1, -1);
     if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
 
-    // Check binary arithmetic outside quotes: + - * /
     const arithM = s.match(/^(\[?[A-Za-z_]\w*\]?|-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(\[?[A-Za-z_]\w*\]?|-?\d+(?:\.\d+)?)$/);
     if (arithM) {
       const lhs = evalScalarExpr(arithM[1], row, cols);
@@ -351,8 +321,6 @@
     return false;
   }
 
-  /* ---------- 2. WHERE / HAVING CONDITION EVALUATOR ---------- */
-
   function evalWhere(row, cols, whereStr) {
     if (!whereStr) return true;
     const s = stripOuterParens(whereStr);
@@ -373,7 +341,6 @@
 
     let m;
 
-    // IS [NOT] NULL
     m = s.match(/^(\[?[A-Za-z_]\w*\]?)\s+IS\s+(NOT\s+)?NULL$/i);
     if (m) {
       const col = resolveCol(cols, m[1]);
@@ -382,7 +349,6 @@
       return m[2] ? !isNull : isNull;
     }
 
-    // [NOT] BETWEEN a AND b
     m = s.match(/^(\[?[A-Za-z_]\w*\]?)\s+(NOT\s+)?BETWEEN\s+(.+?)\s+AND\s+(.+)$/i);
     if (m) {
       const col = resolveCol(cols, m[1]);
@@ -395,7 +361,6 @@
       return m[2] ? !ok : ok;
     }
 
-    // [NOT] IN (...)
     m = s.match(/^(\[?[A-Za-z_]\w*\]?)\s+(NOT\s+)?IN\s*\((.+)\)$/i);
     if (m) {
       const col = resolveCol(cols, m[1]);
@@ -407,7 +372,6 @@
       return m[2] ? !ok : ok;
     }
 
-    // [NOT] LIKE 'pattern'
     m = s.match(/^(\[?[A-Za-z_]\w*\]?)\s+(NOT\s+)?LIKE\s+('(?:''|[^'])*'|"[^"]*")$/i);
     if (m) {
       const col = resolveCol(cols, m[1]);
@@ -423,7 +387,6 @@
       return m[2] ? !ok : ok;
     }
 
-    // Standard comparison: col op val (also supports val op col)
     m = s.match(/^(.+?)\s*(>=|<=|<>|!=|=|>|<)\s*(.+)$/);
     if (m) {
       const lhsCol = resolveCol(cols, m[1]);
@@ -481,8 +444,6 @@
     return compareValues(lhs, rhs, m[3]);
   }
 
-  /* ---------- 3. SANDBOX DATABASE CLONING & TABLE HELPERS ---------- */
-
   function cloneTablesMap(tablesMap) {
     const copy = {};
     for (const key of Object.keys(tablesMap)) {
@@ -516,8 +477,6 @@
     });
     return map;
   }
-
-  /* ---------- 4. STATEMENT EXECUTORS (SELECT, INSERT, UPDATE, DELETE, ALTER) ---------- */
 
   function findTopLevelKeyword(str, pattern) {
     let depth = 0;
@@ -560,13 +519,12 @@
       throw new Error(`الجدول "${tblNameRaw}" غير موجود. الجداول المتاحة: ${avail}`);
     }
 
-    let selectPart = stmt.slice(6, fromTok.idx).trim(); // after 'SELECT'
+    let selectPart = stmt.slice(6, fromTok.idx).trim();
     const rest = stmt.slice(fromTok.idx + fromTok.len).trim();
 
     let distinct = false;
     let topN = null;
 
-    // Support DISTINCT and TOP N / TOP (N) in either order
     let changed = true;
     while (changed) {
       changed = false;
@@ -592,7 +550,6 @@
     const cHaving = findTopLevelKeyword(rest, /^HAVING\b/i);
     const cOrder = findTopLevelKeyword(rest, /^ORDER\s+BY\b/i);
 
-    // Check for unexpected trailing tokens before first clause
     const firstClauseIdx = [cWhere, cGroup, cHaving, cOrder].filter(Boolean).reduce((min, c) => Math.min(min, c.idx), rest.length);
     const strayAfterFrom = rest.slice(0, firstClauseIdx).trim();
     if (strayAfterFrom) {
@@ -623,10 +580,8 @@
     }
 
     const parseSelectItem = (it) => {
-      // Pure '*'
       if (it === '*') return { kind: 'star' };
 
-      // Check for aggregate function with optional alias: FUNC(arg) [AS] Alias
       const aggFull = it.match(/^(MAX|MIN|AVG|SUM|COUNT)\s*\(\s*([^)]+)\s*\)(?:\s+(?:AS\s+)?(\[?[A-Za-z_]\w*\]?))?$/i);
       if (aggFull) {
         const fn = aggFull[1].toUpperCase();
@@ -635,7 +590,6 @@
         return { kind: 'agg', fn, arg, label: alias, rawExpr: `${fn}(${arg})`.toLowerCase() };
       }
 
-      // Check for column with optional alias: col [AS] Alias
       const colAlias = it.match(/^(\[?[A-Za-z_]\w*\]?)(?:\s+(?:AS\s+)?(\[?[A-Za-z_]\w*\]?))?$/i);
       if (colAlias) {
         const col = resolveCol(tbl.cols, colAlias[1]);
@@ -720,7 +674,6 @@
           return { kind: 'agg', fn: aggM[1].toUpperCase(), arg: aggM[2].trim(), desc };
         }
         const key = cleanIdent(target).toLowerCase();
-        // Verify column or alias exists
         const known = resolveCol(tbl.cols, target) || parsedItems.some(p => p.label.toLowerCase() === key);
         if (!known) throw new Error(`عمود الترتيب "${target}" غير موجود في ORDER BY.`);
         return { kind: 'key', key, desc };
@@ -792,7 +745,6 @@
       });
     }
 
-    // Parse one or more value tuples: (...), (...)
     const tupleParts = splitTopLevel(m[3], ',');
     let inserted = 0;
     for (const tup of tupleParts) {
@@ -985,8 +937,6 @@
     return { db, results, last: results[results.length - 1] };
   }
 
-  /* ---------- 5. CONCEPT-DRIVEN GRADER ---------- */
-
   function normalizeCell(v) {
     if (v === null || v === undefined) return null;
     if (typeof v === 'number') return Number(v.toFixed(2));
@@ -1014,10 +964,6 @@
     return JSON.stringify(snap);
   }
 
-  /**
-   * Grades a student SQL submission against an expected reference SQL on a fresh sandbox.
-   * Options: { userSql, expectedSql, tablesMap, orderMatters }
-   */
   function gradeSubmission(opts) {
     const { userSql, expectedSql, tablesMap } = opts;
     if (!userSql || !userSql.trim()) {
@@ -1035,7 +981,6 @@
     }
     const userLast = userRun.last;
 
-    // 1. SELECT grading: Result-set equivalence
     if (expLast.kind === 'select') {
       if (userLast.kind !== 'select') {
         return {
@@ -1059,7 +1004,6 @@
         };
       }
 
-      // Helpful diagnostic feedback
       const uCols = userLast.headers.length;
       const eCols = expLast.headers.length;
       if (uCols !== eCols) {
@@ -1090,7 +1034,6 @@
       };
     }
 
-    // 2. DML & DDL grading: Sandbox state equivalence
     const expCmds = expRun.results.map(r => r.cmd);
     const userCmds = userRun.results.map(r => r.cmd);
 
@@ -1102,7 +1045,6 @@
       };
     }
 
-    // Safety check: missing WHERE on UPDATE/DELETE when expected had WHERE
     for (let i = 0; i < expRun.results.length; i++) {
       const er = expRun.results[i];
       const ur = userRun.results[i];

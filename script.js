@@ -2755,7 +2755,6 @@ function initSearch() {
   });
 }
 
-/* ---------- Unified Interactive Multi-Table SQL Evaluator for Practical Labs ---------- */
 function getSandboxForLabTask(lab, taskIdx) {
   const engine = window.DBSqlEngine;
   const baseMap = engine.buildTablesMapFromLab(lab);

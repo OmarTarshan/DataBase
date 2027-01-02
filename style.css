@@ -1277,7 +1277,6 @@ body {
   }
 }
 
-/* Tablet & Mobile (<= 900px): Compact top row + single-line horizontal scrollable tab strip (no hamburger) */
 @media (max-width: 900px) {
   .menu-toggle-btn {
     display: none !important;
@@ -1365,10 +1364,6 @@ body {
   }
 }
 
-
-/* =========================================================
-   DATABASE / SQL DISTINCT THEME, DARK MODE, CARDS, FLASHCARDS & SQL LAB
-   ========================================================= */
 code, pre, .code-body, .sql-editor {
   font-family: 'JetBrains Mono', monospace;
 }
@@ -1410,7 +1405,6 @@ code, pre, .code-body, .sql-editor {
   font-weight: 800;
 }
 
-/* Section Cards Grid on "الكل" */
 .section-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1497,7 +1491,6 @@ code, pre, .code-body, .sql-editor {
   color: var(--text);
 }
 
-/* Star Bookmark Button */
 .star-btn {
   display: inline-flex;
   align-items: center;
@@ -1526,7 +1519,6 @@ code, pre, .code-body, .sql-editor {
   border-color: #f59e0b;
 }
 
-/* 3D Flip Flashcards */
 .dbfc-shell {
   max-width: 720px;
   margin: 0 auto;
@@ -1586,7 +1578,6 @@ code, pre, .code-body, .sql-editor {
   gap: 12px;
 }
 
-/* Interactive SQL Practice Lab */
 .sql-editor {
   width: 100%;
   min-height: 98px;
@@ -1666,7 +1657,6 @@ code, pre, .code-body, .sql-editor {
   margin-top: 12px;
 }
 
-/* Saved Bookmarks Modal */
 .saved-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1716,7 +1706,6 @@ code, pre, .code-body, .sql-editor {
   gap: 12px;
 }
 
-/* Minimal Footer Link Styling */
 .site-footer a {
   color: var(--text);
   font-weight: 800;
@@ -1730,7 +1719,6 @@ code, pre, .code-body, .sql-editor {
   color: var(--teal);
 }
 
-/* Dark Mode Overrides — Clean Elevation, Zero Hard Light Shadows, High Contrast */
 [data-theme="dark"] .brand-title,
 [data-theme="dark"] .nav-tab,
 [data-theme="dark"] .icon-action-btn,
@@ -1830,7 +1818,6 @@ code, pre, .code-body, .sql-editor {
   background-color: var(--surface-alt);
 }
 
-/* Inline pdf.js Canvas Viewer */
 .db-pdf-viewer {
   border: 2px solid var(--ink);
   border-radius: 12px;
@@ -1984,7 +1971,6 @@ code, pre, .code-body, .sql-editor {
 .db-pdf-loading { color: var(--text-muted); }
 .db-pdf-error { color: var(--danger); }
 
-/* ===== STUDY-BOOKLET PDF BAR (Inline 100%-Width Preview + Open + Download) ===== */
 .study-pdf-mount {
   margin-bottom: 18px;
 }

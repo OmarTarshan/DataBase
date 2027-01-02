@@ -1,7 +1,3 @@
-/* =========================================================
-   IT205 Database Systems — Dark Mode, Section Cards, Bookmarks,
-   Flashcards (Strict Scope, Zero JOIN), & Output-Driven SQL Lab
-   ========================================================= */
 if (typeof Promise.withResolvers !== "function") {
   Promise.withResolvers = function () {
     let resolve, reject;
@@ -25,7 +21,6 @@ if (typeof Promise.withResolvers !== "function") {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
   }
 
-  /* ---------- 1. DARK MODE TOGGLE (Light Mode Default) ---------- */
   let theme = safeLoad(THEME_KEY, "light");
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", theme);
@@ -42,7 +37,6 @@ if (typeof Promise.withResolvers !== "function") {
     });
   }
 
-  /* ---------- 2. SECTION CARDS ON "الكل" (ALL) ---------- */
   const OVERVIEW_SECTIONS = [
     {
       tab: "theory",
@@ -145,7 +139,6 @@ if (typeof Promise.withResolvers !== "function") {
     });
   }
 
-  /* ---------- 3. STRICT-SCOPE FLASHCARDS (18 Cards, ZERO JOIN) ---------- */
   const DB_FLASHCARDS = [
     { id: "dbfc-1", cat: "erd", tag: "ERD", front: "ما الفرق بين Strong Entity و Weak Entity في مخطط ERD؟", back: "Strong Entity له Primary Key خاص به (مستطيل واحد)، أما Weak Entity فليس له مفتاح أساسي كامل ويعتمد على Owner Entity (مستطيل مزدوج ومفتاحه الجزئي بخط متقطع)." },
     { id: "dbfc-2", cat: "erd", tag: "ERD", front: "ما الفرق بين Composite Attribute و Multivalued Attribute و Derived Attribute؟", back: "Composite تنقسم لأجزاء (مثل Name -> First, Last)، وMultivalued تأخذ أكثر من قيمة (شكل بيضاوي مزدوج مثل Phone)، وDerived تُحسب من صفة أخرى (بيضاوي متقطع مثل Age من BirthDate)." },
@@ -167,7 +160,6 @@ if (typeof Promise.withResolvers !== "function") {
     { id: "dbfc-18", cat: "select", tag: "SELECT", front: "ما وظيفة DISTINCT و TOP و BETWEEN؟", back: "DISTINCT تمنع تكرار الصفوف في الناتج، وTOP N تعرض أول N صفوف فقط، وBETWEEN a AND b تختبر وقوع القيمة داخل النطاق شاملة الحدين a و b." }
   ];
 
-  /* ---------- 4. BOOKMARKS HUB (localStorage) ---------- */
   let bookmarks = safeLoad(BM_KEY, { topics: [], terms: [], flashcards: [], questions: [] });
   ["topics", "terms", "flashcards", "questions"].forEach(k => {
     if (!Array.isArray(bookmarks[k])) bookmarks[k] = [];
@@ -346,7 +338,6 @@ if (typeof Promise.withResolvers !== "function") {
     });
   });
 
-  /* ---------- 5. FLASHCARDS ENGINE ---------- */
   let fcFilter = "all";
   let fcIdx = 0;
   let fcFlipped = false;
@@ -474,7 +465,6 @@ if (typeof Promise.withResolvers !== "function") {
     });
   });
 
-  /* ---------- 6. UNIFIED SANDBOX SQL PRACTICE LAB (ZERO JOIN) ---------- */
   const SAMPLE_STUDENTS = [
     { ID: 1, Name: "Ahmed", Grade: 92, Dept: "CS", Age: 20 },
     { ID: 2, Name: "Sara", Grade: 85, Dept: "IT", Age: 21 },
@@ -720,7 +710,6 @@ if (typeof Promise.withResolvers !== "function") {
     });
   }
 
-  /* ---------- 7. PRACTICE QUIZ SECTION (PDFs + Interactive Practice) ---------- */
   const PRACTICE_QUIZ_QS = [
     { n: 1, q: "Which sequence correctly represents the simplified path for accessing persistent data?", opts: ["a) User -> Server -> Client App -> Database -> DBMS", "b) User -> DBMS -> Client App -> Server -> Database", "c) User -> Client App -> DBMS -> Server -> Database", "d) User -> Client App -> Server -> DBMS -> Database"], ans: 3, ar: "المستخدم يتعامل مع Client App ثم Server ثم DBMS الذي يصل بدوره إلى Database." },
     { n: 2, q: "Which file-based problem occurs when applications are tightly coupled to physical file formats?", opts: ["a) Data isolation", "b) Program dependence", "c) Concurrent access", "d) Data inconsistency"], ans: 1, ar: "الاعتماد على البرامج (Program dependence): أي تغيير في بنية الملف الفيزيائية يتطلب تعديل كل البرامج المرتبطة به." },
@@ -745,7 +734,7 @@ if (typeof Promise.withResolvers !== "function") {
   ];
 
   let quizPdfMode = "unsolved";
-  let quizPdfZoom = 1.0; // Relative to natural 100% reading width (capped at 840px on desktop, full width on mobile)
+  let quizPdfZoom = 1.0;
   let quizPdfExpanded = false;
   let quizPdfPage = 1;
   let quizPdfNumPages = 0;
@@ -803,7 +792,6 @@ if (typeof Promise.withResolvers !== "function") {
     const cs = window.getComputedStyle(stage);
     const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
     const availW = Math.max(260, stage.clientWidth - padX - 8);
-    // Full Fit-to-Width is the 100% baseline on both desktop and mobile
     const baseScale = availW / baseWidth;
     return Math.min(3.5, Math.max(0.4, baseScale * quizPdfZoom));
   }
@@ -855,7 +843,6 @@ if (typeof Promise.withResolvers !== "function") {
       }
     } catch (err) {
       if (err && err.name !== "RenderingCancelledException") {
-        // ignore transient errors
       }
     }
   }
@@ -869,7 +856,6 @@ if (typeof Promise.withResolvers !== "function") {
     const stageWidth = stage.clientWidth;
     if (stageWidth < 100) return;
 
-    // Capture exact scroll ratio BEFORE resizing so zooming never jumps pages
     const prevRatio = preserveScroll && stage.scrollHeight > 0
       ? (stage.scrollTop + stage.clientHeight * 0.25) / stage.scrollHeight
       : 0;
@@ -902,7 +888,6 @@ if (typeof Promise.withResolvers !== "function") {
       if (!isSameDoc) quizPdfPage = 1;
       if (pageLabel) pageLabel.textContent = `${quizPdfPage} / ${quizPdfNumPages}`;
 
-      // Cache base page dimensions (scale 1) once per PDF URL for instant synchronous slot sizing
       let baseDims = dbPdfBaseDimsCache.get(pdfUrl);
       if (!baseDims) {
         baseDims = [];
@@ -917,7 +902,6 @@ if (typeof Promise.withResolvers !== "function") {
 
       const effScale = computeDbPdfEffectiveScale(stage, baseDims[0].width);
 
-      // Synchronously create or resize all page slots so scrollHeight is immediately accurate
       let slots = Array.from(stage.querySelectorAll(".db-pdf-page-slot"));
       if (!isSameDoc || slots.length !== pdfDoc.numPages) {
         stage.innerHTML = "";
@@ -949,14 +933,12 @@ if (typeof Promise.withResolvers !== "function") {
         slot.dataset.renderedScale = "";
       });
 
-      // Restore exact scroll anchor synchronously after slot resize (zero page jumping!)
       if (preserveScroll && prevRatio > 0) {
         stage.scrollTop = Math.max(0, prevRatio * stage.scrollHeight - stage.clientHeight * 0.25);
       } else if (!isSameDoc) {
         stage.scrollTop = 0;
       }
 
-      // Lazy-render only visible pages + buffer via IntersectionObserver
       if (typeof IntersectionObserver !== "undefined") {
         quizPdfPageObserver = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
@@ -1167,7 +1149,6 @@ if (typeof Promise.withResolvers !== "function") {
     renderDbPdfPages(pdfBase);
   }
 
-  /* ---------- 8. UNIT & MASTER STUDY-BOOKLET PDF BARS (100%-Width Inline pdf.js) ---------- */
   const STUDY_BOOKLET_CONFIGS = [
     {
       mountId: "masterPdfMount",
@@ -1339,7 +1320,7 @@ if (typeof Promise.withResolvers !== "function") {
         activeTasks.delete(pNum);
         if (seq === renderSeq) slot.dataset.renderedScale = String(effScale.toFixed(3));
       } catch (err) {
-        if (err && err.name !== "RenderingCancelledException") { /* ignore */ }
+        if (err && err.name !== "RenderingCancelledException") {  }
       }
     }
 
@@ -1506,7 +1487,6 @@ if (typeof Promise.withResolvers !== "function") {
     }
   }
 
-  // Initial render
   renderOverviewCards();
   STUDY_BOOKLET_CONFIGS.forEach(mountStudyPdfBar);
   renderDbFlashcards();
